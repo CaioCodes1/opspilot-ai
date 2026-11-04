@@ -1,13 +1,16 @@
 # ---------------------------------------------------------------------------
 # Pilha local do OpsPilot.
 #
-#   cp .env.example .env                          # e troque a senha
-#   docker compose up -d --build                  # banco e API
+#   cp .env.example .env                          # e troque as senhas
+#   docker compose up -d --build                  # banco, migrações e API
+#   docker compose run --rm migrate python -m app.db.seed   # dados fictícios
 #   docker compose --profile test up -d db-test   # banco descartável dos testes
 #
 # - Nenhum bind mount: o Docker Desktop do Windows recusa montar arquivo do host.
 # - Segredos só do .env, com `${VAR:?}`: o compose se recusa a subir se faltar.
 # - Portas publicadas só em 127.0.0.1.
+# - A API usa um papel sem superusuário. Só o serviço `migrate` recebe a credencial
+#   de dono do banco, e ele termina assim que as migrações acabam.
 # ---------------------------------------------------------------------------
 
 name: opspilot
@@ -53,16 +56,29 @@ services:
     ports:
       - "127.0.0.1:5436:5432"
 
+  migrate:
+    build: .
+    image: opspilot:local
+    restart: "no"
+    command: ["python", "-m", "app.db.migrate"]
+    environment:
+      OPSPILOT_ENVIRONMENT: ${OPSPILOT_ENVIRONMENT:-development}
+      OPSPILOT_MIGRATION_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-opspilot}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@db:5432/${POSTGRES_DB:-opspilot}
+      OPSPILOT_APP_DB_PASSWORD: ${OPSPILOT_APP_DB_PASSWORD:?defina OPSPILOT_APP_DB_PASSWORD no .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
   api:
     build: .
     image: opspilot:local
     restart: unless-stopped
     environment:
       OPSPILOT_ENVIRONMENT: ${OPSPILOT_ENVIRONMENT:-development}
-      OPSPILOT_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-opspilot}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@db:5432/${POSTGRES_DB:-opspilot}
+      OPSPILOT_DATABASE_URL: postgresql+psycopg://opspilot_app:${OPSPILOT_APP_DB_PASSWORD:?defina OPSPILOT_APP_DB_PASSWORD no .env}@db:5432/${POSTGRES_DB:-opspilot}
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:${API_PORT:-8002}:8000"
 

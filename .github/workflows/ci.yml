@@ -61,6 +61,10 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
       - run: pip install --require-hashes --no-deps -r requirements-dev.lock
       - run: pytest -q --cov --cov-report=term
+      - name: Deriva entre modelos e migrações
+        run: alembic check
+        env:
+          OPSPILOT_MIGRATION_DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
 
   seguranca:
     name: Varredura de segurança

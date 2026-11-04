@@ -42,6 +42,8 @@ RUN groupadd --gid 10001 opspilot \
 
 WORKDIR /srv/opspilot
 COPY --from=builder /opt/venv /opt/venv
+COPY --chown=opspilot:opspilot alembic.ini ./
+COPY --chown=opspilot:opspilot alembic ./alembic
 COPY --chown=opspilot:opspilot app ./app
 
 USER opspilot

@@ -22,3 +22,6 @@ Plano completo: `docs/planejamento.md`. Comandos: `README.md`.
 ## Desenvolvimento
 
 - Banco de testes na porta 5436 (em memória), banco da pilha na 5435, API na 8002.
+- Mudou o esquema? Alembic na mão, e `op.f()` em nome de `CHECK` da migração. O papel
+  `opspilot_app` só recebe o que for concedido na migração: tabela nova sem `GRANT` fica
+  inacessível.

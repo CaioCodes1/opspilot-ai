@@ -7,7 +7,7 @@ requires-python = ">=3.12"
 license = { text = "MIT" }
 
 # As versões exatas, com hashes, ficam em requirements.lock e requirements-dev.lock.
-# Cada dependência entra na etapa que a usa: alembic na 3, cliente do LLM na 6.
+# Cada dependência entra na etapa que a usa: o cliente do LLM, por exemplo, na 6.
 dependencies = [
     "fastapi>=0.141",
     "uvicorn>=0.54",
@@ -15,6 +15,7 @@ dependencies = [
     "pydantic-settings>=2.15",
     "SQLAlchemy>=2.1",
     "psycopg[binary]>=3.3",
+    "alembic>=1.16",
 ]
 
 [project.optional-dependencies]
@@ -51,6 +52,10 @@ ignore = [
     "RUF002",
     "RUF003",
 ]
+
+[tool.ruff.lint.isort]
+# A pasta alembic/ da raiz não é o pacote; sem isto, o Ruff o trata como código nosso.
+known-third-party = ["alembic"]
 
 [tool.ruff.lint.per-file-ignores]
 # Fica aqui, não em `ignore`: `--select` na linha de comando anula o `ignore`.

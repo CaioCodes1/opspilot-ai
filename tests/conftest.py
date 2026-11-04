@@ -3,9 +3,9 @@ import os
 import pytest
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def test_database_url() -> str:
-    """URL do banco de teste.
+    """URL do banco de teste, com o papel dono do banco.
 
     Sem a variável, os testes de integração são pulados. Com `OPSPILOT_REQUIRE_DB=1`
     (CI e `scripts/verificar.sh`), isso vira falha: resultado verde nunca pode
