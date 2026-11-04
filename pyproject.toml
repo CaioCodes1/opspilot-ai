@@ -55,6 +55,8 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # Fica aqui, não em `ignore`: `--select` na linha de comando anula o `ignore`.
 "tests/**" = ["S101", "S105", "S106"]
+# Medição descartável, com os casos em linhas longas.
+"spikes/**" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"

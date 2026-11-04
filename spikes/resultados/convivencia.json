@@ -1,0 +1,242 @@
+{
+ "estados": [
+  {
+   "rotulo": "nada carregado",
+   "carregados": []
+  },
+  {
+   "rotulo": "só embed",
+   "carregados": [
+    {
+     "modelo": "bge-m3:latest",
+     "total_mb": 633,
+     "vram_mb": 633
+    }
+   ]
+  },
+  {
+   "rotulo": "só chat",
+   "carregados": [
+    {
+     "modelo": "qwen2.5:7b",
+     "total_mb": 5129,
+     "vram_mb": 4057
+    }
+   ]
+  },
+  {
+   "rotulo": "chat + embed, padrão",
+   "carregados": [
+    {
+     "modelo": "bge-m3:latest",
+     "total_mb": 633,
+     "vram_mb": 633
+    }
+   ]
+  },
+  {
+   "rotulo": "depois dos ciclos, padrão",
+   "carregados": [
+    {
+     "modelo": "qwen2.5:7b",
+     "total_mb": 5129,
+     "vram_mb": 4057
+    }
+   ]
+  },
+  {
+   "rotulo": "chat na GPU + embed na CPU",
+   "carregados": [
+    {
+     "modelo": "bge-m3:latest",
+     "total_mb": 1162,
+     "vram_mb": 0
+    },
+    {
+     "modelo": "qwen2.5:7b",
+     "total_mb": 5129,
+     "vram_mb": 4057
+    }
+   ]
+  },
+  {
+   "rotulo": "depois dos ciclos, embed na CPU",
+   "carregados": [
+    {
+     "modelo": "qwen2.5:7b",
+     "total_mb": 5129,
+     "vram_mb": 4057
+    },
+    {
+     "modelo": "bge-m3:latest",
+     "total_mb": 1162,
+     "vram_mb": 0
+    }
+   ]
+  }
+ ],
+ "embed_sozinho": {
+  "segundos": 32.397302400000626,
+  "carga_s": 32.2612724
+ },
+ "chat_a_frio": {
+  "segundos": 56.93212889999995,
+  "carga_s": 56.0486993
+ },
+ "embed_a_frio_gpu": {
+  "segundos": 6.957679999999527,
+  "carga_s": 6.8824682
+ },
+ "ciclos_padrao": {
+  "pares": [
+   {
+    "embed": {
+     "segundos": 5.724593499999173,
+     "carga_s": 0.001569
+    },
+    "chat": {
+     "segundos": 4.031254100000297,
+     "carga_s": 3.6031671
+    }
+   },
+   {
+    "embed": {
+     "segundos": 2.654283800000485,
+     "carga_s": 2.5865317
+    },
+    "chat": {
+     "segundos": 4.034498900000472,
+     "carga_s": 3.613549
+    }
+   },
+   {
+    "embed": {
+     "segundos": 2.711070200000904,
+     "carga_s": 2.6173875
+    },
+    "chat": {
+     "segundos": 4.018415000000459,
+     "carga_s": 3.586858
+    }
+   },
+   {
+    "embed": {
+     "segundos": 2.6508247000001575,
+     "carga_s": 2.5822947
+    },
+    "chat": {
+     "segundos": 4.037322399999539,
+     "carga_s": 3.6187283
+    }
+   },
+   {
+    "embed": {
+     "segundos": 2.665286899999046,
+     "carga_s": 2.5973381
+    },
+    "chat": {
+     "segundos": 4.005907299999308,
+     "carga_s": 3.5852918
+    }
+   }
+  ],
+  "embed_mediana_s": 2.665286899999046,
+  "chat_mediana_s": 4.031254100000297,
+  "recargas_chat": 5,
+  "recargas_embed": 4
+ },
+ "embed_a_frio_cpu": {
+  "segundos": 10.397068399999625,
+  "carga_s": 10.3155614
+ },
+ "ciclos_cpu": {
+  "pares": [
+   {
+    "embed": {
+     "segundos": 0.052810900000622496,
+     "carga_s": 0.0010458
+    },
+    "chat": {
+     "segundos": 0.08751230000052601,
+     "carga_s": 0.0016406
+    }
+   },
+   {
+    "embed": {
+     "segundos": 0.06916529999944032,
+     "carga_s": 0.0022336
+    },
+    "chat": {
+     "segundos": 0.08212170000115293,
+     "carga_s": 0.0021115
+    }
+   },
+   {
+    "embed": {
+     "segundos": 0.06857810000110476,
+     "carga_s": 0.001023
+    },
+    "chat": {
+     "segundos": 0.0832654999994702,
+     "carga_s": 0.0020396
+    }
+   },
+   {
+    "embed": {
+     "segundos": 0.09011950000058278,
+     "carga_s": 0.0010193
+    },
+    "chat": {
+     "segundos": 0.08216739999988931,
+     "carga_s": 0.0022076
+    }
+   },
+   {
+    "embed": {
+     "segundos": 0.06828049999967334,
+     "carga_s": 0.0025518
+    },
+    "chat": {
+     "segundos": 0.08345569999983127,
+     "carga_s": 0.0020501
+    }
+   }
+  ],
+  "embed_mediana_s": 0.06857810000110476,
+  "chat_mediana_s": 0.0832654999994702,
+  "recargas_chat": 0,
+  "recargas_embed": 0
+ },
+ "lote_20_trechos_cpu_s": 0.9042245999989973,
+ "sanidade": {
+  "acertos": 4,
+  "total": 5,
+  "detalhes": [
+   {
+    "esperado": "cobranca",
+    "obtido": "cobranca",
+    "nota": 0.681
+   },
+   {
+    "esperado": "elevador",
+    "obtido": "elevador",
+    "nota": 0.653
+   },
+   {
+    "esperado": "cadastro",
+    "obtido": "cadastro",
+    "nota": 0.702
+   },
+   {
+    "esperado": "estorno",
+    "obtido": "cobranca",
+    "nota": 0.543
+   },
+   {
+    "esperado": "jardim",
+    "obtido": "jardim",
+    "nota": 0.477
+   }
+  ]
+ }
+}

@@ -158,6 +158,7 @@ Custo obrigatório: zero. Atenção a três condições:
 
 | Risco | Resposta |
 |---|---|
-| O modelo de 7B pode ser fraco para escolher ferramentas | O spike mede. Plano B: catálogo reduzido por categoria; depois, Groq |
-| Trocar de modelo na VRAM custa cerca de 1 min | O spike mede. Plano B: embeddings na CPU |
+| O modelo de 7B é fraco para decidir sozinho (9/17 em casos novos) | **Medido.** O backend restringe as propostas a cada passo (15/17). Ver `docs/spike.md` |
+| Os dois modelos se expulsam da GPU | **Medido.** Com `bge-m3` na CPU, 0 recargas. Ver `docs/spike.md` |
+| Memória da pilha inteira: os modelos somam 7,1 GB e o Docker, 3,5 GB, sem n8n nem worker | Medir de novo nas etapas 10 e 11 |
 | Projeto grande demais para explicar | Parada a cada etapa |

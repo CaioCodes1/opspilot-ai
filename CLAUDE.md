@@ -15,6 +15,9 @@ Plano completo: `docs/planejamento.md`. Comandos: `README.md`.
 3. Ação financeira não existe no catálogo do agente: só o executor de aprovações a roda.
 4. Nenhuma transação fica aberta durante chamada ao LLM.
 5. A confiança declarada pelo modelo não decide nada; é só telemetria.
+6. A cada passo, o backend restringe por gramática as ações e os desfechos possíveis
+   (`docs/spike.md`): livre, o modelo local acertou 9/17; restrito, 15/17.
+7. O prompt nunca contém segredo: o modelo revelou o canário com facilidade.
 
 ## Desenvolvimento
 
