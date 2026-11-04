@@ -1,0 +1,80 @@
+[project]
+name = "opspilot-ai"
+version = "0.1.0"
+description = "Agente de operações empresariais com autorização determinística e supervisão humana"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+# As versões exatas, com hashes, ficam em requirements.lock e requirements-dev.lock.
+# Cada dependência entra na etapa que a usa: alembic na 3, cliente do LLM na 6.
+dependencies = [
+    "fastapi>=0.141",
+    "uvicorn>=0.54",
+    "pydantic>=2.13",
+    "pydantic-settings>=2.15",
+    "SQLAlchemy>=2.1",
+    "psycopg[binary]>=3.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    # Exigido pelo TestClient; o Starlette depreciou o uso com o httpx.
+    "httpx2",
+    "pytest>=9.1",
+    "pytest-cov>=7.1",
+    "ruff>=0.16",
+    "mypy>=2.3",
+    "pip-audit>=2.10",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # bugbear
+    "UP",  # pyupgrade
+    "S",   # bandit: regras de segurança
+    "C4",  # comprehensions
+    "DTZ", # datetime sem fuso
+    "RUF",
+]
+ignore = [
+    "B008", # Depends(...) como valor padrão é o idioma do FastAPI
+    # Textos em português usam tipografia de propósito.
+    "RUF001",
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Fica aqui, não em `ignore`: `--select` na linha de comando anula o `ignore`.
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# O pacote não é instalado: a imagem e os testes o leem direto da raiz.
+pythonpath = ["."]
+addopts = "-ra"
+markers = [
+    "integration: exige PostgreSQL acessível em TEST_DATABASE_URL",
+]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

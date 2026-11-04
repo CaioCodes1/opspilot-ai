@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Permissão mínima por padrão: ação de terceiro no pipeline não herda escrita.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  qualidade:
+    name: Lint, formato e tipos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Dependências travadas (com hash)
+        run: pip install --require-hashes --no-deps -r requirements-dev.lock
+      - run: ruff check --output-format=github .
+      - run: ruff format --check .
+      - run: mypy app
+
+  testes:
+    name: Testes (unitários + integração no PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # A mesma imagem do compose.yaml: o teste precisa do pgvector.
+        image: pgvector/pgvector:0.8.7-pg18-trixie
+        env:
+          POSTGRES_USER: opspilot
+          POSTGRES_PASSWORD: opspilot
+          POSTGRES_DB: opspilot_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U opspilot -d opspilot_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://opspilot:opspilot@localhost:5432/opspilot_test
+      # Sem banco, os testes de integração seriam PULADOS. Aqui isso vira falha:
+      # um CI verde nunca significa "pulou a metade da suíte".
+      OPSPILOT_REQUIRE_DB: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install --require-hashes --no-deps -r requirements-dev.lock
+      - run: pytest -q --cov --cov-report=term
+
+  seguranca:
+    name: Varredura de segurança
+    runs-on: ubuntu-latest
+    steps:
+      # Histórico inteiro: um segredo apagado depois continua no Git.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install --require-hashes --no-deps -r requirements-dev.lock
+      - name: Dependências com vulnerabilidade conhecida
+        # Audita o arquivo travado, não o ambiente: o pip e o que ele leva
+        # embutido não são dependências do projeto.
+        run: pip-audit --require-hashes --disable-pip -r requirements.lock --desc
+      - name: Segredos no repositório e no histórico
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" \
+            zricethezav/gitleaks:v8.30.1 git /repo --redact --no-banner
+
+  docker:
+    name: Imagem Docker
+    runs-on: ubuntu-latest
+    needs: [qualidade, testes]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t opspilot:ci .
+      - name: A imagem sobe e responde
+        run: |
+          docker run -d --name ops -e OPSPILOT_DATABASE_URL=postgresql+psycopg://x:y@127.0.0.1:1/x \
+            -p 127.0.0.1:8000:8000 opspilot:ci
+          for _ in $(seq 1 20); do
+            curl -fsS http://127.0.0.1:8000/health/live && exit 0
+            sleep 1
+          done
+          docker logs ops
+          exit 1
+      # SHA do commit em vez de tag: tag pode ser reapontada. Versão no comentário.
+      - name: Portão — vulnerabilidades HIGH/CRITICAL com correção disponível
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: opspilot:ci
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"

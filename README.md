@@ -1,0 +1,46 @@
+# OpsPilot AI
+
+Agente de operações empresariais com autorização determinística e supervisão humana.
+O modelo de linguagem só **propõe** ações; quem autoriza e executa é o backend.
+Projeto de portfólio, com empresa e dados inteiramente fictícios.
+
+> **Em construção.** Está pronta só a etapa 1: a base do repositório. O agente ainda
+> não existe. O plano está em [docs/planejamento.md](docs/planejamento.md), e este
+> README ganha a versão completa na etapa 13.
+
+## Como executar
+
+Requer Python 3.12 e Docker. Nos comandos, `docker-compose` e `docker compose` são
+equivalentes; use o que funcionar na sua instalação.
+
+```bash
+cp .env.example .env    # e troque a senha nas duas linhas em que ela aparece
+docker-compose up -d --build
+curl http://127.0.0.1:8002/health
+```
+
+## Como verificar
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install --require-hashes --no-deps -r requirements-dev.lock
+docker-compose --profile test up -d db-test
+sh scripts/verificar.sh
+```
+
+No Linux e no macOS, o interpretador fica em `.venv/bin/python`.
+
+## Como atualizar dependências
+
+As versões ficam travadas, com hash, em `requirements.lock` e `requirements-dev.lock`.
+O `--exclude-newer` impõe uma carência de duas semanas contra pacote recém-publicado.
+
+```bash
+.venv/Scripts/python -m pip install uv
+.venv/Scripts/python -m uv pip compile pyproject.toml -o requirements.lock --generate-hashes --universal --python-version 3.12 --exclude-newer AAAA-MM-DD
+.venv/Scripts/python -m uv pip compile pyproject.toml --extra dev -o requirements-dev.lock --generate-hashes --universal --python-version 3.12 --exclude-newer AAAA-MM-DD
+```
+
+## Licença
+
+MIT.

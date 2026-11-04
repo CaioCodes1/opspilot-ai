@@ -1,0 +1,70 @@
+# ---------------------------------------------------------------------------
+# Pilha local do OpsPilot.
+#
+#   cp .env.example .env                          # e troque a senha
+#   docker compose up -d --build                  # banco e API
+#   docker compose --profile test up -d db-test   # banco descartável dos testes
+#
+# - Nenhum bind mount: o Docker Desktop do Windows recusa montar arquivo do host.
+# - Segredos só do .env, com `${VAR:?}`: o compose se recusa a subir se faltar.
+# - Portas publicadas só em 127.0.0.1.
+# ---------------------------------------------------------------------------
+
+name: opspilot
+
+x-postgres-image: &postgres-image pgvector/pgvector:0.8.7-pg18-trixie
+
+services:
+  db:
+    image: *postgres-image
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-opspilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: ${POSTGRES_DB:-opspilot}
+    volumes:
+      # A partir do PostgreSQL 18 a imagem guarda os dados num subdiretório da
+      # versão; o volume monta o diretório-pai.
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-opspilot} -d ${POSTGRES_DB:-opspilot}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5435}:5432"
+
+  # Separado do banco da demonstração: os testes nunca tocam nos dados dela. Fica
+  # em memória (tmpfs), e some ao parar.
+  db-test:
+    image: *postgres-image
+    profiles: [test]
+    environment:
+      POSTGRES_USER: opspilot
+      POSTGRES_PASSWORD: opspilot
+      POSTGRES_DB: opspilot_test
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opspilot -d opspilot_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    ports:
+      - "127.0.0.1:5436:5432"
+
+  api:
+    build: .
+    image: opspilot:local
+    restart: unless-stopped
+    environment:
+      OPSPILOT_ENVIRONMENT: ${OPSPILOT_ENVIRONMENT:-development}
+      OPSPILOT_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-opspilot}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@db:5432/${POSTGRES_DB:-opspilot}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-8002}:8000"
+
+volumes:
+  db_data:

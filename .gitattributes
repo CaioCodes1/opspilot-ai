@@ -1,0 +1,3 @@
+# LF em tudo: script com CRLF quebra o shebang dentro do contêiner Linux.
+* text=auto eol=lf
+*.png binary
