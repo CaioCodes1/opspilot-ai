@@ -98,6 +98,7 @@ jobs:
       - name: A imagem sobe e responde
         run: |
           docker run -d --name ops -e OPSPILOT_DATABASE_URL=postgresql+psycopg://x:y@127.0.0.1:1/x \
+            -e OPSPILOT_JWT_SECRET="$(openssl rand -hex 32)" \
             -p 127.0.0.1:8000:8000 opspilot:ci
           for _ in $(seq 1 20); do
             curl -fsS http://127.0.0.1:8000/health/live && exit 0

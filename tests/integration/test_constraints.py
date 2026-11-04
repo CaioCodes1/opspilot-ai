@@ -179,6 +179,101 @@ def test_aprovacao_executada_precisa_de_data_de_execucao(app_conn: Connection) -
     )
 
 
+@pytest.mark.parametrize("estado", ["approved", "rejected"])
+def test_decisao_humana_precisa_de_autor(app_conn: Connection, estado: str) -> None:
+    valores = _approval_values(app_conn)
+    app_conn.execute(text(APPROVAL), valores)
+    _violates(
+        app_conn,
+        "ck_approvals_human_decision_has_author",
+        "UPDATE approvals SET status = :s, decided_at = now()",
+        s=estado,
+    )
+
+
+def test_expirar_nao_precisa_de_autor(app_conn: Connection) -> None:
+    # Quem expira um pedido é o relógio, não uma pessoa.
+    valores = _approval_values(app_conn)
+    app_conn.execute(text(APPROVAL), valores)
+    assert app_conn.execute(
+        text("UPDATE approvals SET status = 'expired', decided_at = now() RETURNING id")
+    ).first()
+
+
+def test_decisao_com_autor_real_e_aceita_e_autor_falso_nao(app_conn: Connection) -> None:
+    valores = _approval_values(app_conn)
+    app_conn.execute(text(APPROVAL), valores)
+    decisao = (
+        "UPDATE approvals SET status = 'approved', decided_at = now(), decided_by_id = :u "
+        "RETURNING id"
+    )
+    _violates(
+        app_conn,
+        "fk_approvals_decided_by_id_users",
+        decisao,
+        u=uuid.UUID("00000000-0000-7000-8000-000000000000"),
+    )
+    autor = app_conn.execute(text("SELECT id FROM users WHERE number = 9002")).scalar_one()
+    assert app_conn.execute(text(decisao), {"u": autor}).first()
+
+
+USUARIO = "INSERT INTO users (email, name, password_hash, role) VALUES (:e, 'Teste', 'hash', :r)"
+
+
+@pytest.mark.parametrize(
+    ("restricao", "email", "papel"),
+    [
+        ("ck_users_email_lowercase", "Maiuscula@teste.example", "viewer"),
+        ("ck_users_role", "papel@teste.example", "superadmin"),
+        ("uq_users_email", "admin@teste.example", "viewer"),
+    ],
+)
+def test_usuario_invalido_e_recusado_ate_para_o_dono(
+    admin_conn: Connection, restricao: str, email: str, papel: str
+) -> None:
+    _violates(admin_conn, restricao, USUARIO, e=email, r=papel)
+
+
+CHAVE = (
+    "INSERT INTO api_keys (name, key_hash, key_prefix, scopes) "
+    "VALUES ('teste', :h, 'opk_x', CAST(:s AS varchar[]))"
+)
+
+
+@pytest.mark.parametrize(
+    ("restricao", "escopos"),
+    [
+        ("ck_api_keys_scopes_allowed", "{api_keys:manage}"),
+        ("ck_api_keys_scopes_allowed", "{requests:read,approvals:decide}"),
+        ("ck_api_keys_scopes_not_empty", "{}"),
+    ],
+)
+def test_escopo_indevido_e_recusado_ate_para_o_dono(
+    admin_conn: Connection, restricao: str, escopos: str
+) -> None:
+    _violates(admin_conn, restricao, CHAVE, h="hash-do-teste", s=escopos)
+
+
+def test_mesma_chave_nao_entra_duas_vezes(admin_conn: Connection) -> None:
+    valores = {"h": "hash-repetido", "s": "{requests:read}"}
+    admin_conn.execute(text(CHAVE), valores)
+    _violates(admin_conn, "uq_api_keys_key_hash", CHAVE, **valores)
+
+
+def test_usuario_com_decisao_registrada_nao_pode_ser_apagado(admin_conn: Connection) -> None:
+    valores = _approval_values(admin_conn)
+    admin_conn.execute(text(APPROVAL), valores)
+    admin_conn.execute(
+        text(
+            "UPDATE approvals SET status = 'approved', decided_at = now(), decided_by_id = "
+            "(SELECT id FROM users WHERE number = 9002)"
+        )
+    )
+    _violates(
+        admin_conn, "fk_approvals_decided_by_id_users", "DELETE FROM users WHERE number = 9002"
+    )
+
+
 @pytest.mark.parametrize(
     ("restricao", "comando"),
     [

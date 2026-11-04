@@ -1,9 +1,12 @@
 from typing import Literal
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Environment = Literal["development", "test", "production"]
+
+# HS256 usa a chave como sequência de bytes: abaixo de 32, a RFC 7518 já a considera curta.
+MIN_JWT_SECRET_LENGTH = 32
 
 
 def _require_psycopg(value: SecretStr) -> SecretStr:
@@ -34,8 +37,20 @@ class Settings(_OpsPilotSettings):
 
     # SecretStr: a URL carrega a senha, e assim ela não aparece em repr nem em log.
     database_url: SecretStr
+    # Também sem padrão: um segredo padrão no código permitiria a qualquer um assinar tokens.
+    jwt_secret: SecretStr
+    # Curto porque não há como revogar um token emitido; o papel é relido do banco a cada
+    # requisição, então desativar um usuário vale na hora, não ao fim deste prazo.
+    access_token_minutes: int = Field(default=15, ge=1, le=60)
 
     _valida_url = field_validator("database_url")(_require_psycopg)
+
+    @field_validator("jwt_secret")
+    @classmethod
+    def _require_long_secret(cls, value: SecretStr) -> SecretStr:
+        if len(value.get_secret_value()) < MIN_JWT_SECRET_LENGTH:
+            raise ValueError(f"o segredo do JWT precisa de {MIN_JWT_SECRET_LENGTH}+ caracteres")
+        return value
 
     @property
     def docs_enabled(self) -> bool:

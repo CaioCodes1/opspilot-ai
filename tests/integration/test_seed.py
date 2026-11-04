@@ -1,9 +1,12 @@
 from datetime import date
 
 import pytest
+from alembic import command
 from sqlalchemy import Connection, Engine, text
 
+from app.db.migrate import alembic_config
 from app.db.seed import CUSTOMERS, INVOICES, TICKETS, seed
+from tests.integration.conftest import prepare_database
 
 pytestmark = pytest.mark.integration
 
@@ -24,11 +27,20 @@ def test_rodar_de_novo_nao_duplica_nem_altera_nada(admin_engine: Engine) -> None
     assert contagem() == antes == (len(CUSTOMERS), len(INVOICES), len(TICKETS))
 
 
-def test_seed_nao_fabrica_indicadores(app_conn: Connection) -> None:
+def test_seed_nao_fabrica_indicadores(
+    admin_engine: Engine, app_engine: Engine, test_database_url: str
+) -> None:
     # O dashboard calcula resultados destas tabelas: elas só podem ter o que aconteceu.
-    for tabela in ("requests", "agent_runs", "agent_steps", "approvals", "action_history"):
-        total = app_conn.execute(text(f"SELECT count(*) FROM {tabela}")).scalar_one()  # noqa: S608
-        assert total == 0, tabela
+    # Banco refeito do zero: os testes da API gravam auditoria de verdade, em outra sessão.
+    command.downgrade(alembic_config(test_database_url), "base")
+    prepare_database(test_database_url)
+    app_engine.dispose()
+    with admin_engine.connect() as connection:
+        for tabela in ("requests", "agent_runs", "agent_steps", "approvals", "action_history"):
+            total = connection.execute(
+                text(f"SELECT count(*) FROM {tabela}")  # noqa: S608
+            ).scalar_one()
+            assert total == 0, tabela
 
 
 def test_os_cenarios_da_demonstracao_existem(app_conn: Connection) -> None:

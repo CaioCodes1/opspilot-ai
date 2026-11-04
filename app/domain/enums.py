@@ -116,3 +116,33 @@ class ActorType(StrEnum):
     USER = "user"
     SERVICE = "service"
     SYSTEM = "system"
+
+
+class UserRole(StrEnum):
+    OPERATOR = "operator"
+    FINANCIAL_APPROVER = "financial_approver"
+    VIEWER = "viewer"
+    ADMIN = "admin"
+
+
+class Permission(StrEnum):
+    """O que uma rota exige. A rota pede a permissão, nunca o nome de um papel: assim,
+    mudar o que um papel pode fazer é mudar uma tabela, não procurar `if` pelo código."""
+
+    REQUESTS_CREATE = "requests:create"
+    REQUESTS_READ = "requests:read"
+    DASHBOARD_READ = "dashboard:read"
+    APPROVALS_READ = "approvals:read"
+    APPROVALS_DECIDE = "approvals:decide"
+    API_KEYS_MANAGE = "api_keys:manage"
+    AUDIT_READ = "audit:read"
+
+
+class AuditAction(StrEnum):
+    LOGIN_SUCCEEDED = "auth.login_succeeded"
+    LOGIN_FAILED = "auth.login_failed"
+    ACCESS_DENIED = "auth.access_denied"
+    API_KEY_CREATED = "api_key.created"
+    API_KEY_REVOKED = "api_key.revoked"
+    USER_CREATED = "user.created"
+    USER_PASSWORD_RESET = "user.password_reset"  # noqa: S105 - nome de ação, não uma senha

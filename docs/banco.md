@@ -17,6 +17,7 @@ erDiagram
   invoices |o--o{ approvals : "é alvo de"
   requests |o--o{ action_history : "aparece em"
   agent_runs |o--o{ action_history : "aparece em"
+  users |o--o{ approvals : "decide"
 ```
 
 | Tabela | Guarda | Observação |
@@ -30,9 +31,11 @@ erDiagram
 | `agent_steps` | Cada passo do agente | Somente inclusão |
 | `approvals` | Pedidos de aprovação humana | Amarrados à ação exata por um hash |
 | `action_history` | Trilha de auditoria | Somente inclusão |
+| `users` | Funcionários | Só o hash da senha. A API apenas lê; desativar, nunca apagar |
+| `api_keys` | Chaves de serviço do n8n | Só o hash da chave. A API altera apenas `revoked_at` |
 
-Usuários e API keys entram na etapa 4, a base de conhecimento na 8 e os ajustes financeiros
-na 9.
+A autenticação está explicada em [autenticacao.md](autenticacao.md). A base de conhecimento entra
+na etapa 8 e os ajustes financeiros na 9.
 
 ## As decisões, e por quê
 
@@ -66,6 +69,11 @@ exigiria um job para atualizar a coluna, e ela mentiria sempre que o job atrasas
 **Enums como texto com `CHECK`, não `ENUM` do Postgres.** Um `ENUM` nativo não permite remover
 valores. O preço é que o `alembic check` não compara `CHECK`, então um teste próprio confere se os
 valores do Python e os do banco são os mesmos.
+
+**O autor de uma decisão é obrigatório.** Um `CHECK` exige `decided_by_id` quando a aprovação é
+aprovada, rejeitada ou executada. `expired` fica de fora: quem expira um pedido é o relógio, não uma
+pessoa. O nome da restrição precisa vir depois de `ck_approvals_decided_has_date` em ordem alfabética,
+porque o PostgreSQL acusa a primeira que falhar, e os testes procuram o nome dela.
 
 **Predicados literais nos índices parciais.** Com parâmetro, um `ON CONFLICT` passa nas 10 primeiras
 execuções e falha na 11ª da mesma conexão, quando o PostgreSQL muda de plano. O teste repete o

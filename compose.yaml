@@ -4,6 +4,7 @@
 #   cp .env.example .env                          # e troque as senhas
 #   docker compose up -d --build                  # banco, migrações e API
 #   docker compose run --rm migrate python -m app.db.seed   # dados fictícios
+#   docker compose run --rm migrate python -m app.db.demo_users   # usuários; mostra as senhas
 #   docker compose --profile test up -d db-test   # banco descartável dos testes
 #
 # - Nenhum bind mount: o Docker Desktop do Windows recusa montar arquivo do host.
@@ -76,6 +77,7 @@ services:
     environment:
       OPSPILOT_ENVIRONMENT: ${OPSPILOT_ENVIRONMENT:-development}
       OPSPILOT_DATABASE_URL: postgresql+psycopg://opspilot_app:${OPSPILOT_APP_DB_PASSWORD:?defina OPSPILOT_APP_DB_PASSWORD no .env}@db:5432/${POSTGRES_DB:-opspilot}
+      OPSPILOT_JWT_SECRET: ${OPSPILOT_JWT_SECRET:?defina OPSPILOT_JWT_SECRET no .env}
     depends_on:
       migrate:
         condition: service_completed_successfully

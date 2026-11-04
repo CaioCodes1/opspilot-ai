@@ -1,10 +1,13 @@
 import logging
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, Response, status
 from pydantic import BaseModel
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import SQLAlchemyError
+
+from app.api.access import public
+from app.api.deps import get_engine
 
 logger = logging.getLogger(__name__)
 
@@ -20,12 +23,8 @@ class HealthResponse(BaseModel):
     database: Literal["ok", "unavailable"]
 
 
-def get_engine(request: Request) -> Engine:
-    engine: Engine = request.app.state.engine
-    return engine
-
-
 @router.get("/live")
+@public
 def live() -> LiveResponse:
     """O processo está de pé. Não toca no banco: uma queda do PostgreSQL não
     deve fazer o orquestrador matar e recriar a API em laço."""
@@ -33,6 +32,7 @@ def live() -> LiveResponse:
 
 
 @router.get("", responses={503: {"model": HealthResponse}})
+@public
 def health(engine: Annotated[Engine, Depends(get_engine)], response: Response) -> HealthResponse:
     """A API consegue ler o banco agora."""
     try:

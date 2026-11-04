@@ -5,13 +5,19 @@ from fastapi.testclient import TestClient
 
 from app.core.config import Settings
 from app.main import create_app
+from tests.conftest import JWT_SECRET
 
 # Nada escuta na porta 1: a falha de conexão é real, não um dublê.
 BANCO_FORA_DO_AR = "postgresql+psycopg://usuario:senha-secreta@127.0.0.1:1/opspilot"
 
 
 def client_sem_banco(environment: str = "test") -> TestClient:
-    settings = Settings(_env_file=None, database_url=BANCO_FORA_DO_AR, environment=environment)
+    settings = Settings(
+        _env_file=None,
+        database_url=BANCO_FORA_DO_AR,
+        jwt_secret=JWT_SECRET,
+        environment=environment,
+    )
     return TestClient(create_app(settings))
 
 

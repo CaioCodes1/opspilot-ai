@@ -12,6 +12,7 @@ from typing import Any
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     Computed,
     Date,
@@ -26,10 +27,11 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, MappedColumn, mapped_column
 
 from app.db.base import Base, created_at, enum_type, updated_at, uuid_pk
+from app.domain.access import SERVICE_SCOPES
 from app.domain.enums import (
     ActorType,
     ApprovalAction,
@@ -47,6 +49,7 @@ from app.domain.enums import (
     StepStatus,
     TicketStatus,
     Urgency,
+    UserRole,
 )
 
 # Os dados fictícios usam números abaixo disto, fixos para os cenários de demonstração.
@@ -81,6 +84,52 @@ class Department(Base):
     code: Mapped[DepartmentCode] = mapped_column(enum_type(DepartmentCode, "code"), unique=True)
     name: Mapped[str] = mapped_column(String(80))
     created_at: Mapped[datetime] = created_at()
+
+
+class User(Base):
+    """Funcionário. A API só lê esta tabela: ela não consegue criar um usuário nem
+    mudar um papel, seja qual for o comando que um defeito a leve a enviar."""
+
+    __tablename__ = "users"
+    __table_args__ = (CheckConstraint("email = lower(email)", name="email_lowercase"),)
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    number: Mapped[int] = _number()
+    code: Mapped[str] = _code("USU")
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    name: Mapped[str] = mapped_column(String(120))
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[UserRole] = mapped_column(enum_type(UserRole, "role"))
+    # Usuário é desativado, nunca apagado: a auditoria continua apontando para ele.
+    is_active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    created_at: Mapped[datetime] = created_at()
+    updated_at: Mapped[datetime] = updated_at()
+
+
+class ApiKey(Base):
+    """Chave de serviço, para o n8n. A chave em si não fica guardada em lugar nenhum."""
+
+    __tablename__ = "api_keys"
+    __table_args__ = (
+        CheckConstraint(
+            "scopes <@ ARRAY["
+            + ", ".join(f"'{scope.value}'" for scope in sorted(SERVICE_SCOPES))
+            + "]::varchar[]",
+            name="scopes_allowed",
+        ),
+        CheckConstraint("cardinality(scopes) > 0", name="scopes_not_empty"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    number: Mapped[int] = _number()
+    code: Mapped[str] = _code("CHV")
+    name: Mapped[str] = mapped_column(String(80))
+    key_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    # Começo da chave, para reconhecê-la numa lista. Não serve para autenticar.
+    key_prefix: Mapped[str] = mapped_column(String(12))
+    scopes: Mapped[list[str]] = mapped_column(ARRAY(String(32)))
+    created_at: Mapped[datetime] = created_at()
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Customer(Base):
@@ -243,6 +292,11 @@ class Approval(Base):
     __table_args__ = (
         CheckConstraint("(status = 'pending') = (decided_at IS NULL)", name="decided_has_date"),
         CheckConstraint("(status = 'executed') = (executed_at IS NOT NULL)", name="executed_date"),
+        # `expired` fica de fora: quem expira um pedido é o relógio, não uma pessoa.
+        CheckConstraint(
+            "status NOT IN ('approved', 'rejected', 'executed') OR decided_by_id IS NOT NULL",
+            name="human_decision_has_author",
+        ),
         Index(
             "uq_approvals_pending_action",
             "request_id",
@@ -270,6 +324,7 @@ class Approval(Base):
     reason: Mapped[str] = mapped_column(Text)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decided_by_id: Mapped[uuid.UUID | None] = _fk("users.id", nullable=True, index=False)
     decision_note: Mapped[str | None] = mapped_column(Text)
     executed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created_at()

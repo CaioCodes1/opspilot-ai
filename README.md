@@ -4,10 +4,11 @@ Agente de operações empresariais com autorização determinística e supervis�
 O modelo de linguagem só **propõe** ações; quem autoriza e executa é o backend.
 Projeto de portfólio, com empresa e dados inteiramente fictícios.
 
-> **Em construção.** Estão prontos a base do repositório, a medição do modelo local e o
-> banco de dados. O agente ainda não existe. O plano está em
-> [docs/planejamento.md](docs/planejamento.md), a medição em [docs/spike.md](docs/spike.md)
-> e o banco em [docs/banco.md](docs/banco.md). Este README ganha a versão completa na etapa 13.
+> **Em construção.** Estão prontos a base do repositório, a medição do modelo local, o banco de
+> dados e a autenticação. O agente ainda não existe. O plano está em
+> [docs/planejamento.md](docs/planejamento.md), a medição em [docs/spike.md](docs/spike.md), o banco
+> em [docs/banco.md](docs/banco.md) e a autenticação em [docs/autenticacao.md](docs/autenticacao.md).
+> Este README ganha a versão completa na etapa 13.
 
 ## Como executar
 
@@ -15,11 +16,14 @@ Requer Python 3.12 e Docker. Nos comandos, `docker-compose` e `docker compose` s
 equivalentes; use o que funcionar na sua instalação.
 
 ```bash
-cp .env.example .env    # e troque as duas senhas, usando só letras e números
+cp .env.example .env    # e troque as duas senhas, usando só letras e números, e o segredo do JWT
 docker-compose up -d --build
 docker-compose run --rm migrate python -m app.db.seed
+docker-compose run --rm migrate python -m app.db.demo_users   # mostra as senhas uma única vez
 curl http://127.0.0.1:8002/health
 ```
+
+As senhas geradas não ficam guardadas. Se perdê-las, rode de novo com `--redefinir-senhas`.
 
 ## Como verificar
 

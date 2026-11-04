@@ -2,6 +2,8 @@ import os
 
 import pytest
 
+JWT_SECRET = "segredo-de-teste-com-tamanho-suficiente-para-hs256"
+
 
 @pytest.fixture(scope="session")
 def test_database_url() -> str:

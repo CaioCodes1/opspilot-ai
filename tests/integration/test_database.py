@@ -4,12 +4,18 @@ from sqlalchemy import Engine, text
 
 from app.core.config import Settings
 from app.main import create_app
+from tests.conftest import JWT_SECRET
 
 pytestmark = pytest.mark.integration
 
 
 def test_health_le_o_banco_com_o_papel_da_aplicacao(app_database_url: str) -> None:
-    settings = Settings(_env_file=None, database_url=app_database_url, environment="test")
+    settings = Settings(
+        _env_file=None,
+        database_url=app_database_url,
+        jwt_secret=JWT_SECRET,
+        environment="test",
+    )
     response = TestClient(create_app(settings)).get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "database": "ok"}

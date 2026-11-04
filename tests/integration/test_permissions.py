@@ -72,6 +72,51 @@ def test_aplicacao_nao_reescreve_a_auditoria(app_conn: Connection, comando: str)
     _refused(app_conn, comando)
 
 
+@pytest.mark.parametrize(
+    "comando",
+    [
+        "UPDATE users SET role = 'admin'",
+        "UPDATE users SET is_active = true",
+        "UPDATE users SET password_hash = 'x'",
+        "INSERT INTO users (email, name, password_hash, role) "
+        "VALUES ('invasor@x.example', 'x', 'x', 'admin')",
+        "DELETE FROM users",
+        "TRUNCATE users",
+    ],
+)
+def test_aplicacao_nao_cria_usuario_nem_promove_ninguem(app_conn: Connection, comando: str) -> None:
+    _refused(app_conn, comando)
+
+
+@pytest.mark.parametrize(
+    "comando",
+    [
+        "UPDATE api_keys SET scopes = '{requests:create}'",
+        "UPDATE api_keys SET key_hash = 'x'",
+        "UPDATE api_keys SET name = 'x'",
+        "DELETE FROM api_keys",
+        "TRUNCATE api_keys",
+    ],
+)
+def test_aplicacao_nao_altera_uma_chave_existente(app_conn: Connection, comando: str) -> None:
+    _refused(app_conn, comando)
+
+
+def test_aplicacao_faz_o_que_precisa_com_usuarios_e_chaves(app_conn: Connection) -> None:
+    assert app_conn.execute(text("SELECT count(*) FROM users")).scalar_one() >= 1
+    codigo = app_conn.execute(
+        text(
+            "INSERT INTO api_keys (name, key_hash, key_prefix, scopes) "
+            "VALUES ('n8n', 'hash-do-teste-de-grant', 'opk_x', '{requests:read}') RETURNING code"
+        )
+    ).scalar_one()
+    assert codigo.startswith("CHV-")
+    assert app_conn.execute(
+        text("UPDATE api_keys SET revoked_at = now() WHERE code = :c RETURNING code"),
+        {"c": codigo},
+    ).first()
+
+
 def test_aplicacao_grava_o_que_precisa(app_conn: Connection) -> None:
     app_conn.execute(text(ACTION))
     numero = app_conn.execute(

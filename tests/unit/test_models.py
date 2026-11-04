@@ -3,6 +3,7 @@ from sqlalchemy import Float
 
 from app.core.config import MigrationSettings
 from app.db.base import Base
+from app.db.demo_users import main as demo_users_main
 from app.db.models import Invoice
 from app.db.seed import main as seed_main
 
@@ -31,6 +32,14 @@ def test_seed_recusa_producao(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("OPSPILOT_MIGRATION_DATABASE_URL", "postgresql+psycopg://a:b@127.0.0.1:1/c")
     with pytest.raises(SystemExit, match="produção"):
         seed_main()
+
+
+def test_usuarios_de_demonstracao_recusam_producao(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OPSPILOT_ENVIRONMENT", "production")
+    monkeypatch.setenv("OPSPILOT_MIGRATION_DATABASE_URL", "postgresql+psycopg://a:b@127.0.0.1:1/c")
+    monkeypatch.setattr("sys.argv", ["demo_users"])
+    with pytest.raises(SystemExit, match="produção"):
+        demo_users_main()
 
 
 def test_url_de_migracao_invalida_nao_ecoa_a_senha(monkeypatch: pytest.MonkeyPatch) -> None:
