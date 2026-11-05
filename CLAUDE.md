@@ -25,3 +25,4 @@ Plano completo: `docs/planejamento.md`. Comandos: `README.md`.
 - Mudou o esquema? Alembic na mão, e `op.f()` em nome de `CHECK` da migração. O papel
   `opspilot_app` só recebe o que for concedido na migração: tabela nova sem `GRANT` fica
   inacessível.
+- `pytest` não coleta o que usa o modelo. Com ele ligado: `pytest -m ollama`.

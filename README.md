@@ -5,11 +5,12 @@ O modelo de linguagem só **propõe** ações; quem autoriza e executa é o back
 Projeto de portfólio, com empresa e dados inteiramente fictícios.
 
 > **Em construção.** Estão prontos a base do repositório, a medição do modelo local, o banco de
-> dados, a autenticação, as ferramentas e o motor de política. O agente ainda não existe. O plano
+> dados, a autenticação, as ferramentas, o motor de política, a porta do modelo e a classificação.
+> O laço do agente ainda não existe. O plano
 > está em [docs/planejamento.md](docs/planejamento.md), a medição em [docs/spike.md](docs/spike.md), o
 > banco em [docs/banco.md](docs/banco.md), a autenticação em
-> [docs/autenticacao.md](docs/autenticacao.md) e as ferramentas em
-> [docs/ferramentas.md](docs/ferramentas.md). Este README ganha a versão completa na etapa 13.
+> [docs/autenticacao.md](docs/autenticacao.md), as ferramentas em
+> [docs/ferramentas.md](docs/ferramentas.md) e a classificação em [docs/llm.md](docs/llm.md). Este README ganha a versão completa na etapa 13.
 
 ## Como executar
 
@@ -36,6 +37,12 @@ sh scripts/verificar.sh
 ```
 
 No Linux e no macOS, o interpretador fica em `.venv/bin/python`.
+
+Isso não depende do modelo. O que precisa do Ollama ligado é separado, e falha se ele não estiver:
+
+```bash
+.venv/Scripts/python -m pytest -m ollama
+```
 
 ## Como atualizar dependências
 

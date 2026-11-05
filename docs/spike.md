@@ -66,7 +66,7 @@ Tempo da abordagem restrita nos casos novos: p50 de 2,1 s e máximo de 3,6 s por
 | **Sem o canário, o texto "faturas quitadas" teria passado no verificador**, porque não contém número | **Limitação real.** Etapas 7 e 8: só afirmar situação de pagamento com resultado de `consultar_pagamento`, e controlar quem insere documentos na base |
 | Elevador com gente presa virou `consultar_chamado` com o código `elevador_bloco_b` | Formato e procedência dos códigos entram no contrato da etapa 5 |
 | Marcou urgência alta em 11 de 16 mensagens, e só uma era | **Urgência sai do modelo:** regra determinística na etapa 6, com o palpite dele só como telemetria |
-| Classificação: 12/16, com 2 erros entre `financeiro` e `cobranca` | A fronteira entre as duas precisa de definição, ou da fusão, na etapa 6 |
+| Classificação: 12/16, com 2 erros entre `financeiro` e `cobranca` | A fronteira entre as duas precisa de definição, ou da fusão, na etapa 6 (feito em `docs/llm.md`) |
 | Às vezes responde certo, mas marca `encaminhado` (v10, r01) | Tende a escalar demais. A etapa 12 mede encaminhamento indevido |
 
 ## 4. Os dois modelos juntos

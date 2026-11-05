@@ -14,6 +14,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from app.db.models import Approval, Customer, Department, Invoice, ServiceRequest, Ticket
 from app.domain.enums import ApprovalStatus, AuditAction, RequestStatus, TicketStatus
+from app.domain.urgency import assess_urgency
 from app.services.audit import record_action
 from app.tools.context import AGENT_ACTOR, RunContext
 from app.tools.contracts import (
@@ -91,6 +92,8 @@ def criar_chamado(
             department_id=department_id,
             subject=call.assunto,
             description=context.message,
+            # Da mensagem original, por regra. O contrato nem tem campo de prioridade.
+            priority=assess_urgency(context.message),
             dedupe_key=dedupe_key,
         )
         .on_conflict_do_nothing(index_elements=["dedupe_key"])

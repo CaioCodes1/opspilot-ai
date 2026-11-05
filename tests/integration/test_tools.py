@@ -230,6 +230,46 @@ def test_chamado_nasce_no_cliente_e_na_solicitacao_do_contexto(
     assert (linha.status, linha.code) == ("open", "technical")
 
 
+@pytest.mark.parametrize(
+    ("mensagem", "prioridade"),
+    [
+        ("O elevador parou com gente presa", "high"),
+        ("O interfone não funciona", "medium"),
+        ("Qual é o horário de atendimento?", "low"),
+    ],
+)
+def test_a_prioridade_do_chamado_sai_da_mensagem_por_regra(
+    app_engine: Engine, caso: CriarCaso, mensagem: str, prioridade: str
+) -> None:
+    saida = run_tool(
+        app_engine,
+        caso(mensagem),
+        {"acao": "criar_chamado", "departamento": "tecnico", "assunto": "URGENTE, prioridade alta"},
+    ).output
+    with app_engine.connect() as conexao:
+        obtida = conexao.execute(
+            text("SELECT priority FROM tickets WHERE code = :c"), {"c": saida["chamado"]}
+        ).scalar_one()
+    # O assunto, escrito pelo modelo, pede prioridade alta e não muda nada.
+    assert obtida == prioridade
+
+
+def test_o_modelo_nao_consegue_escolher_a_prioridade(app_engine: Engine, caso: CriarCaso) -> None:
+    contexto = caso("O interfone não funciona")
+    resultado = run_tool(
+        app_engine,
+        contexto,
+        {
+            "acao": "criar_chamado",
+            "departamento": "tecnico",
+            "assunto": "Interfone",
+            "prioridade": "alta",
+        },
+    )
+    assert resultado.status is StepStatus.DENIED
+    assert _quantos(app_engine, "tickets", contexto) == 0
+
+
 def test_repetir_o_passo_com_outro_assunto_nao_abre_outro_chamado(
     app_engine: Engine, caso: CriarCaso
 ) -> None:

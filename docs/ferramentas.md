@@ -71,6 +71,10 @@ executar.
 **Efeito e auditoria na mesma transação.** Se a auditoria falhar, o chamado não fica criado. A transação
 abre e fecha a cada chamada, então nenhuma fica aberta enquanto o modelo pensa.
 
+**A prioridade do chamado sai da mensagem, por regra.** O contrato de `criar_chamado` não tem campo de
+prioridade, então nem o modelo nem um assunto escrito "URGENTE" a alteram. A regra está em
+[app/domain/urgency.py](../app/domain/urgency.py), explicada em [docs/llm.md](llm.md).
+
 **Texto do modelo fica fora da auditoria.** O motivo do encaminhamento vai para
 `requests.escalation_reason`, onde o funcionário o lê, e o assunto vai para o chamado. Na trilha, só
 códigos: quem, o quê, em qual entidade. O nome de uma ação inventada também não entra: aparece
@@ -95,7 +99,6 @@ a regra autoriza a baixa. Só um humano autoriza.
   o que o modelo pode propor em cada passo depende do laço, na etapa 7.
 - **`agent_steps`:** leitura não entra na auditoria, e o registro de cada passo também é da etapa 7.
 - **Teto de chamadas por execução:** a etapa 7 limita o laço. Até lá, nada impede repetir uma consulta.
-- **Urgência:** todo chamado nasce com prioridade média. A regra determinística entra na etapa 6.
 - **Cliente inativo:** ainda não muda o que o agente pode fazer. Não há regra para isso no plano.
 - **Vazamento pelo texto do modelo:** esta etapa controla os dados que entram no contexto dele. O que
   ele escreve na mensagem final só é conferido na etapa 7, pelo verificador de evidência.

@@ -57,6 +57,31 @@ class Settings(_OpsPilotSettings):
         return self.environment != "production"
 
 
+class LLMSettings(_OpsPilotSettings):
+    """Como falar com o modelo. Nenhum campo é segredo: o Ollama é local e não tem credencial."""
+
+    # 127.0.0.1, nunca localhost: no Windows, localhost tenta IPv6 antes e perde tempo a cada
+    # conexão. De dentro de um contêiner, o endereço é http://host.docker.internal:11434.
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "qwen2.5:7b"
+    # Carregar o modelo do disco leva de 57 s a 2 min 10 s. A contagem recomeça a cada chamada.
+    ollama_keep_alive: str = "1h"
+    # 4096 economizaria só 0,2 GB, e o histórico do agente cresce a cada passo (docs/spike.md).
+    ollama_num_ctx: int = Field(default=8192, ge=2048)
+    llm_connect_timeout_s: float = Field(default=2.0, gt=0)
+    # Cabe uma carga a frio, se o modelo tiver sido descarregado entre duas chamadas.
+    llm_request_timeout_s: float = Field(default=180.0, gt=0)
+    llm_warm_up_timeout_s: float = Field(default=300.0, gt=0)
+    llm_max_attempts: int = Field(default=2, ge=1, le=5)
+
+    @field_validator("ollama_url")
+    @classmethod
+    def _reject_localhost(cls, value: str) -> str:
+        if "localhost" in value.lower():
+            raise ValueError("use http://127.0.0.1 em vez de localhost")
+        return value
+
+
 class MigrationSettings(_OpsPilotSettings):
     """Configuração de quem altera o esquema. A API nunca recebe estas credenciais."""
 
