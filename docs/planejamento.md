@@ -141,7 +141,8 @@ prompt. A resolução válida confere o estado do banco, não o texto da respost
 2. **Modelo:** Ollama como padrão, Fake nos testes, Groq opcional. Claude só se pedido.
 3. **Banco:** Postgres com pgvector só via Docker, sem modo nativo.
 4. **Ritmo:** parada ao fim de cada etapa. Escrever à mão pelo menos uma regra de
-   política e os 20 casos de avaliação.
+   política e os 20 casos de avaliação. **Ainda não feito:** a regra da baixa, prevista para isso, foi
+   escrita pelo Claude em 04/11/2026 (ver `docs/ferramentas.md`).
 5. **Nome:** `opspilot-ai`, apesar de outros produtos usarem o nome.
 
 ## Custos

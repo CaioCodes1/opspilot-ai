@@ -23,7 +23,9 @@ _ENTITY_ID = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
 # Minúsculas, sem espaço nem "@": cabe um motivo ou um papel; não cabe um e-mail, uma frase,
 # nem um JWT ou uma chave, que têm maiúsculas.
 _DETAIL_TEXT = re.compile(r"[a-z0-9_:.-]{1,64}")
-_ALLOWED_DETAILS = frozenset({"reason", "role", "scopes"})
+_ALLOWED_DETAILS = frozenset(
+    {"decision", "department", "operation", "reason", "role", "scopes", "status"}
+)
 
 DetailValue = str | int | bool | list[str]
 

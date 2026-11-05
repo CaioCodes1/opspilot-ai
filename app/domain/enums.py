@@ -146,3 +146,9 @@ class AuditAction(StrEnum):
     API_KEY_REVOKED = "api_key.revoked"
     USER_CREATED = "user.created"
     USER_PASSWORD_RESET = "user.password_reset"  # noqa: S105 - nome de ação, não uma senha
+    TICKET_CREATED = "ticket.created"
+    TICKET_STATUS_CHANGED = "ticket.status_changed"
+    REQUEST_ESCALATED = "request.escalated"
+    DECISION_RECORDED = "agent.decision_recorded"
+    APPROVAL_REQUESTED = "approval.requested"
+    TOOL_DENIED = "agent.tool_denied"

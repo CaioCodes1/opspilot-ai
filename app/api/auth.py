@@ -6,8 +6,8 @@ from sqlalchemy import Engine
 
 from app.api.access import CurrentPrincipal, authenticated, public
 from app.api.deps import get_engine, get_settings
-from app.api.inputs import SafeInput
 from app.core.config import Settings
+from app.core.inputs import SafeInput
 from app.domain.enums import ActorType, Permission, UserRole
 from app.services import auth as auth_service
 

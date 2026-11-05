@@ -194,6 +194,8 @@ class ServiceRequest(Base):
     category: Mapped[RequestCategory | None] = mapped_column(enum_type(RequestCategory, "category"))
     urgency: Mapped[Urgency | None] = mapped_column(enum_type(Urgency, "urgency"))
     department_id: Mapped[uuid.UUID | None] = _fk("departments.id", nullable=True, index=False)
+    # Texto do modelo, para o funcionário ler. É dado, nunca instrução, e fora da auditoria.
+    escalation_reason: Mapped[str | None] = mapped_column(String(500))
     created_at: Mapped[datetime] = created_at()
     updated_at: Mapped[datetime] = updated_at()
 

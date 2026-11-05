@@ -7,7 +7,7 @@ from sqlalchemy import Engine
 
 from app.api.access import CurrentPrincipal, requires
 from app.api.deps import get_engine
-from app.api.inputs import SafeInput
+from app.core.inputs import SafeInput
 from app.domain.access import SERVICE_SCOPES
 from app.domain.enums import Permission
 from app.services import api_keys as service

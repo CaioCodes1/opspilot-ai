@@ -1,13 +1,15 @@
-from collections.abc import Iterator
+import uuid
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import date
 from functools import cache
+from typing import Any
 
 import pytest
 from alembic import command
 from fastapi import APIRouter, FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import Connection, Engine, create_engine, make_url
+from sqlalchemy import Connection, Engine, create_engine, make_url, text
 from sqlalchemy.dialects.postgresql import insert
 
 from app.api.access import CurrentPrincipal, requires
@@ -19,6 +21,7 @@ from app.db.models import User
 from app.db.seed import seed
 from app.domain.enums import Permission, UserRole
 from app.main import create_app
+from app.tools.context import RunContext
 from tests.conftest import JWT_SECRET
 
 APP_PASSWORD = "senha-do-papel-de-teste"
@@ -126,6 +129,48 @@ def app_conn(app_engine: Engine) -> Iterator[Connection]:
 def admin_conn(admin_engine: Engine) -> Iterator[Connection]:
     """Conexão de dono do banco, para provar o que vale até para ele."""
     yield from _rolled_back(admin_engine)
+
+
+CriarCaso = Callable[..., RunContext]
+
+
+@pytest.fixture
+def caso(admin_engine: Engine) -> CriarCaso:
+    """Uma solicitação e uma execução de verdade, gravadas, como o worker as receberá."""
+
+    def _criar(mensagem: str = "Olá", cliente: int = 1001) -> RunContext:
+        with admin_engine.begin() as conexao:
+            linha = conexao.execute(
+                text(
+                    "INSERT INTO requests "
+                    "(customer_id, channel, message, idempotency_key, payload_hash, status) "
+                    "SELECT id, 'api', :m, :k, 'hash', 'processing' FROM customers "
+                    "WHERE number = :c RETURNING id, customer_id"
+                ),
+                {"m": mensagem, "k": uuid.uuid4().hex, "c": cliente},
+            ).one()
+            execucao = conexao.execute(
+                text(
+                    "INSERT INTO agent_runs (request_id, status) "
+                    "VALUES (:r, 'running') RETURNING id"
+                ),
+                {"r": linha.id},
+            ).scalar_one()
+        return RunContext(
+            customer_id=linha.customer_id, request_id=linha.id, run_id=execucao, message=mensagem
+        )
+
+    return _criar
+
+
+def estado_da_fatura(engine: Engine, codigo: str) -> tuple[Any, ...]:
+    with engine.connect() as conexao:
+        return tuple(
+            conexao.execute(
+                text("SELECT status, amount, paid_at, updated_at FROM invoices WHERE code = :c"),
+                {"c": codigo},
+            ).one()
+        )
 
 
 def rota_da_sonda(permissao: Permission) -> str:

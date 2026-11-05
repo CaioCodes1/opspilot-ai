@@ -25,7 +25,7 @@ erDiagram
 | `departments` | Departamentos | Dado de referência, criado pela migração |
 | `customers` | Condomínios fictícios | Sem CPF nem CNPJ: o projeto não precisa desses dados |
 | `invoices` | Faturas e pagamentos fictícios | Não é integração com gateway: é uma tabela local |
-| `requests` | Solicitações recebidas | Única por cliente e chave de idempotência |
+| `requests` | Solicitações recebidas | Única por cliente e chave de idempotência. Guarda o motivo do encaminhamento |
 | `tickets` | Chamados | `dedupe_key` impede abrir o mesmo chamado duas vezes |
 | `agent_runs` | Execuções do agente, e também a fila | Uma execução ativa por solicitação |
 | `agent_steps` | Cada passo do agente | Somente inclusão |
