@@ -22,6 +22,7 @@ import httpx2
 import pytest
 
 from app.core.config import LLMSettings
+from app.domain.knowledge import EMBEDDING_DIMENSIONS
 from app.llm.fake import FakeLLM
 from app.llm.ollama import OllamaProvider
 from app.llm.port import (
@@ -99,6 +100,14 @@ def _resposta_do_ollama(pedido: httpx2.Request) -> httpx2.Response:
     """O formato registrado de `POST /api/chat`. Quando há mensagens, devolve o primeiro valor da
     gramática recebida: se o adaptador não enviasse `format`, esta função quebraria o teste."""
     corpo = json.loads(pedido.content)
+    if pedido.url.path == "/api/embed":
+        return httpx2.Response(
+            200,
+            json={
+                "model": corpo["model"],
+                "embeddings": [[0.1] * EMBEDDING_DIMENSIONS for _ in corpo["input"]],
+            },
+        )
     if not corpo["messages"]:
         return httpx2.Response(200, json={"model": corpo["model"], "done_reason": "load"})
     valor = corpo["format"]["properties"]["categoria"]["enum"][0]
@@ -130,7 +139,9 @@ def _montagem_fake() -> Montagem:
         responde=lambda: FakeLLM([{"categoria": "cadastro"}]),
         invalido=lambda: FakeLLM(["isto não é JSON"]),
         fora_do_ar=lambda: FakeLLM(
-            [LLMUnavailable("fora do ar")], warm_up_error=LLMUnavailable("fora do ar")
+            [LLMUnavailable("fora do ar")],
+            warm_up_error=LLMUnavailable("fora do ar"),
+            embedding_errors=[LLMUnavailable("fora do ar")],
         ),
         demora=lambda: FakeLLM([LLMTimeout("prazo")]),
     )
@@ -268,6 +279,32 @@ def test_aquecer_deixa_o_modelo_responder(montagem: Montagem) -> None:
     provedor.warm_up()
 
     assert provedor.complete(MENSAGENS, ESQUEMA, max_output_tokens=TOKENS).data
+
+
+def test_embeddings_devolvem_um_vetor_por_texto_e_dizem_de_qual_modelo(
+    montagem: Montagem,
+) -> None:
+    resposta = montagem.responde().embed(["O portão travou.", "Qual a multa?"])
+
+    assert [len(vetor) for vetor in resposta.vectors] == [EMBEDDING_DIMENSIONS] * 2
+    assert resposta.model
+    assert all(isinstance(valor, float) for valor in resposta.vectors[0])
+
+
+def test_embeddings_com_o_provedor_fora_do_ar_avisam(montagem: Montagem) -> None:
+    with pytest.raises(LLMUnavailable):
+        montagem.fora_do_ar().embed(["texto"])
+
+
+def test_embeddings_recusam_o_que_nao_cabe_antes_de_chamar(montagem: Montagem) -> None:
+    with pytest.raises(LLMRequestTooLarge):
+        montagem.responde().embed(["x" * 9000])
+
+
+def test_embeddings_recusam_texto_vazio_e_bytes_invalidos(montagem: Montagem) -> None:
+    for textos in ([], [""], ["\ud800"]):
+        with pytest.raises(LLMRejected):
+            montagem.responde().embed(textos)
 
 
 def test_aquecer_com_o_provedor_fora_do_ar_avisa(montagem: Montagem) -> None:

@@ -12,6 +12,7 @@ ESPERADO = {
     "consultar_historico": ToolClass.READ,
     "consultar_chamado": ToolClass.READ,
     "consultar_pagamento": ToolClass.READ,
+    "consultar_base_de_conhecimento": ToolClass.READ,
     "criar_chamado": ToolClass.LOW_RISK_WRITE,
     "encaminhar_solicitacao": ToolClass.LOW_RISK_WRITE,
     "atualizar_status_chamado": ToolClass.LOW_RISK_WRITE,

@@ -64,6 +64,7 @@ class LLMSettings(_OpsPilotSettings):
     # conexão. De dentro de um contêiner, o endereço é http://host.docker.internal:11434.
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5:7b"
+    ollama_embedding_model: str = "bge-m3"
     # Carregar o modelo do disco leva de 57 s a 2 min 10 s. A contagem recomeça a cada chamada.
     ollama_keep_alive: str = "1h"
     # 4096 economizaria só 0,2 GB, e o histórico do agente cresce a cada passo (docs/spike.md).

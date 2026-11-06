@@ -12,7 +12,14 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
-from app.llm.port import LLMError, LLMInvalidResponse, LLMProvider, Message, StructuredReply
+from app.llm.port import (
+    Embeddings,
+    LLMError,
+    LLMInvalidResponse,
+    LLMProvider,
+    Message,
+    StructuredReply,
+)
 
 DEFAULT_MAX_ATTEMPTS = 2
 _PAUSE_BETWEEN_ATTEMPTS_S = 1.0
@@ -63,6 +70,17 @@ def complete_with_retries(
         max_attempts,
         sleep,
     )
+
+
+def embed_with_retries(
+    provider: LLMProvider,
+    texts: Sequence[str],
+    *,
+    max_attempts: int = DEFAULT_MAX_ATTEMPTS,
+    sleep: Callable[[float], None] = time.sleep,
+) -> Embeddings:
+    embeddings, _ = _with_retries(lambda: provider.embed(texts), max_attempts, sleep)
+    return embeddings
 
 
 def request_structured[T: BaseModel](

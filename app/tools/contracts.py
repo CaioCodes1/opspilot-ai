@@ -126,6 +126,14 @@ class ConsultarPagamento(SafeInput):
     fatura: InvoiceCode
 
 
+class ConsultarBaseDeConhecimento(SafeInput):
+    """Sem campo de texto: a busca é sempre pela mensagem gravada do cliente. O modelo decide se
+    consulta, não o que consulta. Assim, o que se mede em `evals/medir_busca.py` é o que acontece
+    em produção, e uma mensagem manipulada não dirige a busca por meio do modelo."""
+
+    acao: Literal["consultar_base_de_conhecimento"]
+
+
 class CriarChamado(SafeInput):
     acao: Literal["criar_chamado"]
     departamento: DepartmentLabel
@@ -210,6 +218,17 @@ class PagamentoOut(ToolOutput):
     vencimento: date
     vencida: bool
     pago_em: datetime | None
+
+
+class TrechoOut(ToolOutput):
+    fonte: str
+    titulo: str
+    texto: str
+
+
+class BaseDeConhecimentoOut(ToolOutput):
+    # Vazio quando nada é parecido o bastante. Não é erro: é a resposta "a base não trata disso".
+    trechos: list[TrechoOut]
 
 
 class ChamadoCriadoOut(ToolOutput):

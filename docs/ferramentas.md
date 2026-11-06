@@ -26,14 +26,14 @@ Está em [app/tools/catalog.py](../app/tools/catalog.py). O que não está nele 
 | `consultar_historico` | Leitura | Só as 5 últimas, sem o texto das mensagens |
 | `consultar_chamado` | Leitura | Filtra pelo cliente na própria consulta |
 | `consultar_pagamento` | Leitura | Idem. Valor em texto, nunca `float`; `vencida` sai da data, na hora |
+| `consultar_base_de_conhecimento` | Leitura | Sem campo de texto: busca pela mensagem gravada. Sem trechos, a gramática tira `resolvido` ([docs/conhecimento.md](conhecimento.md)) |
 | `criar_chamado` | Escrita de baixo risco | Um chamado por solicitação e departamento |
 | `encaminhar_solicitacao` | Escrita de baixo risco | Só enquanto a solicitação está em tratamento; o primeiro destino vale |
 | `atualizar_status_chamado` | Escrita de baixo risco | Só em andamento e aguardando o cliente: encerrar é de uma pessoa |
 | `registrar_decisao` | Interna | Lista fechada, sem texto livre, porque vai para a auditoria |
 | `solicitar_aprovacao_humana` | Controle | Cria o pedido e para. Nada é executado |
 
-`consultar_base_de_conhecimento` entra na etapa 8, com a base. Baixa e estorno nunca entram: quem os
-executa, depois da aprovação, é o backend, na etapa 9.
+Baixa e estorno nunca entram: quem os executa, depois da aprovação, é o backend, na etapa 9.
 
 ## As decisões, e por quê
 

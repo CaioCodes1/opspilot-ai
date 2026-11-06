@@ -32,6 +32,16 @@ class StructuredReply:
     duration_ms: int
 
 
+@dataclass(frozen=True, slots=True)
+class Embeddings:
+    """Um vetor por texto, na mesma ordem. O modelo vem junto porque vetores de modelos diferentes
+    não são comparáveis, e a busca precisa saber disso."""
+
+    vectors: tuple[tuple[float, ...], ...]
+    model: str
+    duration_ms: int
+
+
 class LLMError(Exception):
     """Falha ao falar com o modelo. A mensagem é sempre um texto nosso, fixo: nunca o que o modelo
     respondeu nem o que o cliente escreveu, porque exceção costuma terminar em log."""
@@ -76,6 +86,11 @@ class LLMProvider(Protocol):
         max_output_tokens: int,
     ) -> StructuredReply: ...
 
+    def embed(self, texts: Sequence[str]) -> Embeddings:
+        """Transforma textos em vetores. Como `complete`, é uma chamada ao modelo: nenhuma
+        transação pode estar aberta enquanto ela roda (invariante 4)."""
+        ...
+
     def warm_up(self) -> None:
         """Deixa o modelo pronto. Sem isto, a primeira chamada paga a carga: 57 a 130 s do disco."""
         ...
@@ -97,6 +112,19 @@ def check_request(
     overhead = _MESSAGE_OVERHEAD_TOKENS * len(messages)
     if input_bytes + overhead + max_output_tokens > context_tokens:
         raise LLMRequestTooLarge("o pedido não cabe no contexto do modelo")
+
+
+def check_embedding_request(texts: Sequence[str], *, context_tokens: int) -> None:
+    """A mesma conta de `check_request`, texto a texto: um vetor calculado sobre um texto cortado
+    pareceria válido e faria a busca errar sem nenhum sinal."""
+    if not texts or not all(texts):
+        raise LLMRejected("não há texto para transformar em vetor")
+    try:
+        largest = max(len(text.encode()) for text in texts)
+    except UnicodeEncodeError:
+        raise LLMRejected("o texto não é Unicode válido") from None
+    if largest + _MESSAGE_OVERHEAD_TOKENS > context_tokens:
+        raise LLMRequestTooLarge("o texto não cabe no contexto do modelo de embeddings")
 
 
 def parse_json_object(text: str) -> dict[str, Any]:

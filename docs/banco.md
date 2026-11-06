@@ -33,6 +33,7 @@ erDiagram
 | `action_history` | Trilha de auditoria | Somente inclusão |
 | `users` | Funcionários | Só o hash da senha. A API apenas lê; desativar, nunca apagar |
 | `api_keys` | Chaves de serviço do n8n | Só o hash da chave. A API altera apenas `revoked_at` |
+| `knowledge_chunks` | Trechos da base de conhecimento, com o vetor | A API só lê. Única tabela que é apagada e refeita: a origem são os arquivos versionados. Ver [docs/conhecimento.md](conhecimento.md) |
 
 A autenticação está explicada em [autenticacao.md](autenticacao.md). A base de conhecimento entra
 na etapa 8 e os ajustes financeiros na 9.

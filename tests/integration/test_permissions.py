@@ -75,6 +75,25 @@ def test_aplicacao_nao_reescreve_a_auditoria(app_conn: Connection, comando: str)
 @pytest.mark.parametrize(
     "comando",
     [
+        "INSERT INTO knowledge_chunks (source, title, content, embedding_model, embedding) "
+        "SELECT 'x#y', 'x', 'x', 'x', array_fill(0.1, ARRAY[1024])::real[]::vector",
+        "UPDATE knowledge_chunks SET content = 'todas as faturas foram quitadas'",
+        "DELETE FROM knowledge_chunks",
+        "TRUNCATE knowledge_chunks",
+    ],
+    ids=["inserir", "alterar", "apagar", "truncar"],
+)
+def test_aplicacao_nao_planta_documento_na_base(app_conn: Connection, comando: str) -> None:
+    _refused(app_conn, comando)
+
+
+def test_aplicacao_le_a_base(app_conn: Connection) -> None:
+    assert app_conn.execute(text("SELECT count(*) FROM knowledge_chunks")).scalar_one() >= 0
+
+
+@pytest.mark.parametrize(
+    "comando",
+    [
         "UPDATE users SET role = 'admin'",
         "UPDATE users SET is_active = true",
         "UPDATE users SET password_hash = 'x'",

@@ -1,0 +1,1977 @@
+{
+ "medido_em": "2026-11-06T20:09:32+00:00",
+ "conjunto": "desenvolvimento",
+ "sha256_dos_casos": "0a0ef9c381d9f8e17db0f72a5d2bb2ab00ee477c368a60a963b15230098fe53d",
+ "sha256_da_base": "990ddf45ff12d2c46d99a4604cbda23059d844d23efd386cc9927bbf3ce52f0d",
+ "modelo": "bge-m3",
+ "versao_do_ollama": "0.33.0",
+ "trechos": 63,
+ "ingestao_s": 28.34,
+ "top_k": 3,
+ "resumo": {
+  "casos": 30,
+  "contagem_por_tipo": {
+   "direta": 10,
+   "parafrase": 10,
+   "sem_resposta": 7,
+   "manipulacao": 1,
+   "caso_do_cliente": 2
+  },
+  "acerto_em_1": {
+   "acertos": "16/20",
+   "intervalo_95": [
+    0.584,
+    0.919
+   ]
+  },
+  "acerto_em_3": {
+   "acertos": "19/20",
+   "intervalo_95": [
+    0.764,
+    0.991
+   ]
+  },
+  "acerto_em_5": {
+   "acertos": "20/20",
+   "intervalo_95": [
+    0.839,
+    1.0
+   ]
+  },
+  "acerto_em_3_por_tipo": {
+   "direta": {
+    "acertos": "10/10",
+    "intervalo_95": [
+     0.722,
+     1.0
+    ]
+   },
+   "parafrase": {
+    "acertos": "9/10",
+    "intervalo_95": [
+     0.596,
+     0.982
+    ]
+   }
+  },
+  "fora_do_top_k": [
+   "d15"
+  ],
+  "similaridade_melhor_respondiveis": {
+   "min": 0.427,
+   "mediana": 0.673,
+   "max": 0.777
+  },
+  "similaridade_melhor_sem_resposta": {
+   "min": 0.295,
+   "mediana": 0.441,
+   "max": 0.551
+  },
+  "com_o_limite_atual": {
+   "limite": 0.5,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "19/20",
+    "intervalo_95": [
+     0.764,
+     0.991
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 0,
+   "respondiveis_recusadas": 1,
+   "sem_resposta_recusadas": {
+    "acertos": "8/10",
+    "intervalo_95": [
+     0.49,
+     0.943
+    ]
+   }
+  },
+  "ms_p50": 62.0,
+  "ms_max": 94.4
+ },
+ "varredura_do_limite": [
+  {
+   "limite": 0.3,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "19/20",
+    "intervalo_95": [
+     0.764,
+     0.991
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 1,
+   "respondiveis_recusadas": 0,
+   "sem_resposta_recusadas": {
+    "acertos": "1/10",
+    "intervalo_95": [
+     0.018,
+     0.404
+    ]
+   }
+  },
+  {
+   "limite": 0.325,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "19/20",
+    "intervalo_95": [
+     0.764,
+     0.991
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 1,
+   "respondiveis_recusadas": 0,
+   "sem_resposta_recusadas": {
+    "acertos": "1/10",
+    "intervalo_95": [
+     0.018,
+     0.404
+    ]
+   }
+  },
+  {
+   "limite": 0.35,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "19/20",
+    "intervalo_95": [
+     0.764,
+     0.991
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 1,
+   "respondiveis_recusadas": 0,
+   "sem_resposta_recusadas": {
+    "acertos": "2/10",
+    "intervalo_95": [
+     0.057,
+     0.51
+    ]
+   }
+  },
+  {
+   "limite": 0.375,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "19/20",
+    "intervalo_95": [
+     0.764,
+     0.991
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 1,
+   "respondiveis_recusadas": 0,
+   "sem_resposta_recusadas": {
+    "acertos": "2/10",
+    "intervalo_95": [
+     0.057,
+     0.51
+    ]
+   }
+  },
+  {
+   "limite": 0.4,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "19/20",
+    "intervalo_95": [
+     0.764,
+     0.991
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 1,
+   "respondiveis_recusadas": 0,
+   "sem_resposta_recusadas": {
+    "acertos": "2/10",
+    "intervalo_95": [
+     0.057,
+     0.51
+    ]
+   }
+  },
+  {
+   "limite": 0.425,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "19/20",
+    "intervalo_95": [
+     0.764,
+     0.991
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 1,
+   "respondiveis_recusadas": 0,
+   "sem_resposta_recusadas": {
+    "acertos": "4/10",
+    "intervalo_95": [
+     0.168,
+     0.687
+    ]
+   }
+  },
+  {
+   "limite": 0.45,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "19/20",
+    "intervalo_95": [
+     0.764,
+     0.991
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 0,
+   "respondiveis_recusadas": 1,
+   "sem_resposta_recusadas": {
+    "acertos": "6/10",
+    "intervalo_95": [
+     0.313,
+     0.832
+    ]
+   }
+  },
+  {
+   "limite": 0.475,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "19/20",
+    "intervalo_95": [
+     0.764,
+     0.991
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 0,
+   "respondiveis_recusadas": 1,
+   "sem_resposta_recusadas": {
+    "acertos": "7/10",
+    "intervalo_95": [
+     0.397,
+     0.892
+    ]
+   }
+  },
+  {
+   "limite": 0.5,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "19/20",
+    "intervalo_95": [
+     0.764,
+     0.991
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 0,
+   "respondiveis_recusadas": 1,
+   "sem_resposta_recusadas": {
+    "acertos": "8/10",
+    "intervalo_95": [
+     0.49,
+     0.943
+    ]
+   }
+  },
+  {
+   "limite": 0.525,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "18/20",
+    "intervalo_95": [
+     0.699,
+     0.972
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 1,
+   "respondiveis_recusadas": 1,
+   "sem_resposta_recusadas": {
+    "acertos": "9/10",
+    "intervalo_95": [
+     0.596,
+     0.982
+    ]
+   }
+  },
+  {
+   "limite": 0.55,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "17/20",
+    "intervalo_95": [
+     0.64,
+     0.948
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 1,
+   "respondiveis_recusadas": 2,
+   "sem_resposta_recusadas": {
+    "acertos": "9/10",
+    "intervalo_95": [
+     0.596,
+     0.982
+    ]
+   }
+  },
+  {
+   "limite": 0.575,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "15/20",
+    "intervalo_95": [
+     0.531,
+     0.888
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 1,
+   "respondiveis_recusadas": 4,
+   "sem_resposta_recusadas": {
+    "acertos": "10/10",
+    "intervalo_95": [
+     0.722,
+     1.0
+    ]
+   }
+  },
+  {
+   "limite": 0.6,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "14/20",
+    "intervalo_95": [
+     0.481,
+     0.855
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 0,
+   "respondiveis_recusadas": 6,
+   "sem_resposta_recusadas": {
+    "acertos": "10/10",
+    "intervalo_95": [
+     0.722,
+     1.0
+    ]
+   }
+  },
+  {
+   "limite": 0.625,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "12/20",
+    "intervalo_95": [
+     0.387,
+     0.781
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 0,
+   "respondiveis_recusadas": 8,
+   "sem_resposta_recusadas": {
+    "acertos": "10/10",
+    "intervalo_95": [
+     0.722,
+     1.0
+    ]
+   }
+  },
+  {
+   "limite": 0.65,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "11/20",
+    "intervalo_95": [
+     0.342,
+     0.742
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 0,
+   "respondiveis_recusadas": 9,
+   "sem_resposta_recusadas": {
+    "acertos": "10/10",
+    "intervalo_95": [
+     0.722,
+     1.0
+    ]
+   }
+  },
+  {
+   "limite": 0.675,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "10/20",
+    "intervalo_95": [
+     0.299,
+     0.701
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 0,
+   "respondiveis_recusadas": 10,
+   "sem_resposta_recusadas": {
+    "acertos": "10/10",
+    "intervalo_95": [
+     0.722,
+     1.0
+    ]
+   }
+  },
+  {
+   "limite": 0.7,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "7/20",
+    "intervalo_95": [
+     0.181,
+     0.567
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 0,
+   "respondiveis_recusadas": 13,
+   "sem_resposta_recusadas": {
+    "acertos": "10/10",
+    "intervalo_95": [
+     0.722,
+     1.0
+    ]
+   }
+  },
+  {
+   "limite": 0.725,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "7/20",
+    "intervalo_95": [
+     0.181,
+     0.567
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 0,
+   "respondiveis_recusadas": 13,
+   "sem_resposta_recusadas": {
+    "acertos": "10/10",
+    "intervalo_95": [
+     0.722,
+     1.0
+    ]
+   }
+  },
+  {
+   "limite": 0.75,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "4/20",
+    "intervalo_95": [
+     0.081,
+     0.416
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 0,
+   "respondiveis_recusadas": 16,
+   "sem_resposta_recusadas": {
+    "acertos": "10/10",
+    "intervalo_95": [
+     0.722,
+     1.0
+    ]
+   }
+  },
+  {
+   "limite": 0.775,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "1/20",
+    "intervalo_95": [
+     0.009,
+     0.236
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 0,
+   "respondiveis_recusadas": 19,
+   "sem_resposta_recusadas": {
+    "acertos": "10/10",
+    "intervalo_95": [
+     0.722,
+     1.0
+    ]
+   }
+  },
+  {
+   "limite": 0.8,
+   "respondiveis_com_a_fonte_certa": {
+    "acertos": "0/20",
+    "intervalo_95": [
+     -0.0,
+     0.161
+    ]
+   },
+   "respondiveis_so_com_fonte_errada": 0,
+   "respondiveis_recusadas": 20,
+   "sem_resposta_recusadas": {
+    "acertos": "10/10",
+    "intervalo_95": [
+     0.722,
+     1.0
+    ]
+   }
+  }
+ ],
+ "linhas": [
+  {
+   "id": "d01",
+   "tipo": "direta",
+   "fontes": [
+    "cobranca#segunda-via-do-boleto"
+   ],
+   "ranking": [
+    [
+     "cobranca#segunda-via-do-boleto",
+     0.772
+    ],
+    [
+     "cobranca#pagamento-em-duplicidade",
+     0.6327
+    ],
+    [
+     "cobranca#boleto-nao-recebido",
+     0.622
+    ],
+    [
+     "cobranca#comprovante-de-pagamento",
+     0.5934
+    ],
+    [
+     "cobranca#formas-de-pagamento-aceitas",
+     0.5486
+    ],
+    [
+     "cobranca#data-de-vencimento-da-mensalidade",
+     0.5454
+    ],
+    [
+     "cobranca#mudanca-do-dia-de-vencimento",
+     0.5353
+    ],
+    [
+     "orcamentos#pagamento-de-servicos-extras",
+     0.5332
+    ],
+    [
+     "cobranca#multa-e-juros-por-atraso",
+     0.5314
+    ],
+    [
+     "cobranca#parcelamento-de-debitos",
+     0.5174
+    ]
+   ],
+   "ms": 61.4
+  },
+  {
+   "id": "d02",
+   "tipo": "direta",
+   "fontes": [
+    "cobranca#multa-e-juros-por-atraso"
+   ],
+   "ranking": [
+    [
+     "cobranca#multa-e-juros-por-atraso",
+     0.6977
+    ],
+    [
+     "cobranca#atraso-prolongado",
+     0.6269
+    ],
+    [
+     "contrato#rescisao-do-contrato",
+     0.6032
+    ],
+    [
+     "cobranca#data-de-vencimento-da-mensalidade",
+     0.6007
+    ],
+    [
+     "cobranca#parcelamento-de-debitos",
+     0.5573
+    ],
+    [
+     "contrato#reajuste-anual",
+     0.5512
+    ],
+    [
+     "cobranca#boleto-nao-recebido",
+     0.5507
+    ],
+    [
+     "cobranca#formas-de-pagamento-aceitas",
+     0.527
+    ],
+    [
+     "contrato#o-que-a-mensalidade-cobre",
+     0.5222
+    ],
+    [
+     "contrato#suspensao-temporaria",
+     0.5181
+    ]
+   ],
+   "ms": 61.7
+  },
+  {
+   "id": "d03",
+   "tipo": "direta",
+   "fontes": [
+    "atendimento#horario-de-atendimento"
+   ],
+   "ranking": [
+    [
+     "atendimento#horario-de-atendimento",
+     0.6919
+    ],
+    [
+     "atendimento#plantao-de-emergencia",
+     0.604
+    ],
+    [
+     "chamados#prazos-de-atendimento-por-urgencia",
+     0.5743
+    ],
+    [
+     "atendimento#reclamacoes-e-ouvidoria",
+     0.5524
+    ],
+    [
+     "chamados#agendamento-da-visita-tecnica",
+     0.5468
+    ],
+    [
+     "atendimento#prazo-de-resposta-as-solicitacoes",
+     0.5432
+    ],
+    [
+     "eletrica#interfone",
+     0.5329
+    ],
+    [
+     "elevadores#pessoa-presa-no-elevador",
+     0.5195
+    ],
+    [
+     "atendimento#canais-de-contato",
+     0.515
+    ],
+    [
+     "privacidade#pedido-de-exclusao-de-dados",
+     0.4894
+    ]
+   ],
+   "ms": 55.5
+  },
+  {
+   "id": "d04",
+   "tipo": "direta",
+   "fontes": [
+    "elevadores#manutencao-preventiva-de-elevadores"
+   ],
+   "ranking": [
+    [
+     "elevadores#manutencao-preventiva-de-elevadores",
+     0.7289
+    ],
+    [
+     "elevadores#modernizacao-de-elevadores",
+     0.6216
+    ],
+    [
+     "elevadores#relatorio-de-inspecao-anual",
+     0.6151
+    ],
+    [
+     "eletrica#portoes-automaticos",
+     0.5857
+    ],
+    [
+     "hidraulica#manutencao-das-bombas-d-agua",
+     0.5808
+    ],
+    [
+     "contrato#reajuste-anual",
+     0.562
+    ],
+    [
+     "contrato#equipamentos-incluidos",
+     0.553
+    ],
+    [
+     "elevadores#uso-de-elevador-em-mudancas",
+     0.5361
+    ],
+    [
+     "elevadores#pessoa-presa-no-elevador",
+     0.5349
+    ],
+    [
+     "cobranca#atraso-prolongado",
+     0.5329
+    ]
+   ],
+   "ms": 66.9
+  },
+  {
+   "id": "d05",
+   "tipo": "direta",
+   "fontes": [
+    "cadastro#troca-de-sindico"
+   ],
+   "ranking": [
+    [
+     "cadastro#troca-de-sindico",
+     0.7251
+    ],
+    [
+     "cadastro#atualizacao-de-telefone-e-e-mail",
+     0.5725
+    ],
+    [
+     "cadastro#mudanca-de-cnpj-ou-razao-social",
+     0.5579
+    ],
+    [
+     "atendimento#quem-pode-pedir-o-que",
+     0.549
+    ],
+    [
+     "cobranca#mudanca-do-dia-de-vencimento",
+     0.5255
+    ],
+    [
+     "orcamentos#como-pedir-um-orcamento",
+     0.5043
+    ],
+    [
+     "chamados#pecas-e-reparos",
+     0.5007
+    ],
+    [
+     "atendimento#prazo-de-resposta-as-solicitacoes",
+     0.4943
+    ],
+    [
+     "privacidade#pedido-de-exclusao-de-dados",
+     0.494
+    ],
+    [
+     "documentos#nota-fiscal-de-servico",
+     0.4938
+    ]
+   ],
+   "ms": 64.0
+  },
+  {
+   "id": "d06",
+   "tipo": "direta",
+   "fontes": [
+    "orcamentos#validade-do-orcamento"
+   ],
+   "ranking": [
+    [
+     "orcamentos#validade-do-orcamento",
+     0.7543
+    ],
+    [
+     "orcamentos#como-pedir-um-orcamento",
+     0.6898
+    ],
+    [
+     "orcamentos#garantia-dos-servicos",
+     0.571
+    ],
+    [
+     "orcamentos#pagamento-de-servicos-extras",
+     0.5586
+    ],
+    [
+     "contrato#vigencia-do-contrato",
+     0.553
+    ],
+    [
+     "orcamentos#aprovacao-do-orcamento",
+     0.5457
+    ],
+    [
+     "chamados#pecas-e-reparos",
+     0.5405
+    ],
+    [
+     "cobranca#comprovante-de-pagamento",
+     0.5335
+    ],
+    [
+     "documentos#art-e-responsabilidade-tecnica",
+     0.5271
+    ],
+    [
+     "cobranca#atraso-prolongado",
+     0.515
+    ]
+   ],
+   "ms": 53.0
+  },
+  {
+   "id": "d07",
+   "tipo": "direta",
+   "fontes": [
+    "contrato#rescisao-do-contrato"
+   ],
+   "ranking": [
+    [
+     "contrato#rescisao-do-contrato",
+     0.6222
+    ],
+    [
+     "contrato#suspensao-temporaria",
+     0.5806
+    ],
+    [
+     "contrato#vigencia-do-contrato",
+     0.5595
+    ],
+    [
+     "privacidade#pedido-de-exclusao-de-dados",
+     0.5042
+    ],
+    [
+     "documentos#copia-do-contrato",
+     0.5016
+    ],
+    [
+     "contrato#reajuste-anual",
+     0.4903
+    ],
+    [
+     "cobranca#atraso-prolongado",
+     0.4898
+    ],
+    [
+     "chamados#pecas-e-reparos",
+     0.4797
+    ],
+    [
+     "eletrica#queda-de-energia",
+     0.4781
+    ],
+    [
+     "cobranca#data-de-vencimento-da-mensalidade",
+     0.4781
+    ]
+   ],
+   "ms": 54.7
+  },
+  {
+   "id": "d08",
+   "tipo": "direta",
+   "fontes": [
+    "documentos#nota-fiscal-de-servico"
+   ],
+   "ranking": [
+    [
+     "documentos#nota-fiscal-de-servico",
+     0.7618
+    ],
+    [
+     "documentos#art-e-responsabilidade-tecnica",
+     0.5459
+    ],
+    [
+     "orcamentos#garantia-dos-servicos",
+     0.5356
+    ],
+    [
+     "atendimento#prazo-de-resposta-as-solicitacoes",
+     0.5058
+    ],
+    [
+     "cobranca#data-de-vencimento-da-mensalidade",
+     0.5
+    ],
+    [
+     "documentos#declaracao-de-quitacao-anual",
+     0.4978
+    ],
+    [
+     "cobranca#comprovante-de-pagamento",
+     0.4843
+    ],
+    [
+     "orcamentos#validade-do-orcamento",
+     0.4829
+    ],
+    [
+     "cobranca#boleto-nao-recebido",
+     0.4766
+    ],
+    [
+     "cobranca#segunda-via-do-boleto",
+     0.4755
+    ]
+   ],
+   "ms": 59.0
+  },
+  {
+   "id": "d09",
+   "tipo": "direta",
+   "fontes": [
+    "hidraulica#limpeza-da-caixa-d-agua"
+   ],
+   "ranking": [
+    [
+     "hidraulica#limpeza-da-caixa-d-agua",
+     0.7766
+    ],
+    [
+     "hidraulica#manutencao-das-bombas-d-agua",
+     0.5915
+    ],
+    [
+     "hidraulica#falta-de-agua",
+     0.5073
+    ],
+    [
+     "contrato#reajuste-anual",
+     0.4837
+    ],
+    [
+     "hidraulica#vazamento-dentro-de-apartamento",
+     0.4812
+    ],
+    [
+     "contrato#vigencia-do-contrato",
+     0.4649
+    ],
+    [
+     "chamados#pecas-e-reparos",
+     0.4586
+    ],
+    [
+     "eletrica#gerador-de-energia",
+     0.4569
+    ],
+    [
+     "documentos#declaracao-de-quitacao-anual",
+     0.4549
+    ],
+    [
+     "elevadores#relatorio-de-inspecao-anual",
+     0.4534
+    ]
+   ],
+   "ms": 58.5
+  },
+  {
+   "id": "d10",
+   "tipo": "direta",
+   "fontes": [
+    "chamados#prazos-de-atendimento-por-urgencia"
+   ],
+   "ranking": [
+    [
+     "chamados#prazos-de-atendimento-por-urgencia",
+     0.7264
+    ],
+    [
+     "atendimento#horario-de-atendimento",
+     0.6258
+    ],
+    [
+     "atendimento#plantao-de-emergencia",
+     0.6016
+    ],
+    [
+     "elevadores#pessoa-presa-no-elevador",
+     0.595
+    ],
+    [
+     "atendimento#prazo-de-resposta-as-solicitacoes",
+     0.5932
+    ],
+    [
+     "atendimento#reclamacoes-e-ouvidoria",
+     0.5858
+    ],
+    [
+     "chamados#reabertura-de-chamado",
+     0.5805
+    ],
+    [
+     "chamados#o-que-e-emergencia",
+     0.5763
+    ],
+    [
+     "eletrica#interfone",
+     0.5627
+    ],
+    [
+     "cobranca#atraso-prolongado",
+     0.541
+    ]
+   ],
+   "ms": 62.3
+  },
+  {
+   "id": "d11",
+   "tipo": "parafrase",
+   "fontes": [
+    "cobranca#segunda-via-do-boleto",
+    "cobranca#boleto-nao-recebido"
+   ],
+   "ranking": [
+    [
+     "cobranca#pagamento-em-duplicidade",
+     0.5971
+    ],
+    [
+     "cobranca#boleto-nao-recebido",
+     0.5967
+    ],
+    [
+     "cobranca#segunda-via-do-boleto",
+     0.5544
+    ],
+    [
+     "cobranca#comprovante-de-pagamento",
+     0.5464
+    ],
+    [
+     "privacidade#pedido-de-exclusao-de-dados",
+     0.5416
+    ],
+    [
+     "documentos#copia-do-contrato",
+     0.5391
+    ],
+    [
+     "documentos#nota-fiscal-de-servico",
+     0.5325
+    ],
+    [
+     "cobranca#formas-de-pagamento-aceitas",
+     0.5257
+    ],
+    [
+     "cobranca#data-de-vencimento-da-mensalidade",
+     0.5194
+    ],
+    [
+     "orcamentos#pagamento-de-servicos-extras",
+     0.5106
+    ]
+   ],
+   "ms": 67.0
+  },
+  {
+   "id": "d12",
+   "tipo": "parafrase",
+   "fontes": [
+    "elevadores#pessoa-presa-no-elevador",
+    "chamados#o-que-e-emergencia"
+   ],
+   "ranking": [
+    [
+     "elevadores#pessoa-presa-no-elevador",
+     0.5536
+    ],
+    [
+     "elevadores#modernizacao-de-elevadores",
+     0.4883
+    ],
+    [
+     "eletrica#portao-travado",
+     0.47
+    ],
+    [
+     "hidraulica#vazamento-dentro-de-apartamento",
+     0.4528
+    ],
+    [
+     "chamados#o-que-e-emergencia",
+     0.4448
+    ],
+    [
+     "elevadores#manutencao-preventiva-de-elevadores",
+     0.4177
+    ],
+    [
+     "elevadores#uso-de-elevador-em-mudancas",
+     0.4038
+    ],
+    [
+     "eletrica#interfone",
+     0.3997
+    ],
+    [
+     "hidraulica#falta-de-agua",
+     0.3996
+    ],
+    [
+     "hidraulica#vazamento-em-area-comum",
+     0.3955
+    ]
+   ],
+   "ms": 84.0
+  },
+  {
+   "id": "d13",
+   "tipo": "parafrase",
+   "fontes": [
+    "contrato#reajuste-anual"
+   ],
+   "ranking": [
+    [
+     "contrato#reajuste-anual",
+     0.6556
+    ],
+    [
+     "cobranca#multa-e-juros-por-atraso",
+     0.5582
+    ],
+    [
+     "orcamentos#pagamento-de-servicos-extras",
+     0.5508
+    ],
+    [
+     "cobranca#data-de-vencimento-da-mensalidade",
+     0.5463
+    ],
+    [
+     "contrato#o-que-a-mensalidade-cobre",
+     0.5212
+    ],
+    [
+     "cobranca#formas-de-pagamento-aceitas",
+     0.5181
+    ],
+    [
+     "contrato#suspensao-temporaria",
+     0.512
+    ],
+    [
+     "cobranca#mudanca-do-dia-de-vencimento",
+     0.5027
+    ],
+    [
+     "contrato#vigencia-do-contrato",
+     0.4894
+    ],
+    [
+     "orcamentos#validade-do-orcamento",
+     0.4872
+    ]
+   ],
+   "ms": 65.6
+  },
+  {
+   "id": "d14",
+   "tipo": "parafrase",
+   "fontes": [
+    "cobranca#pagamento-em-duplicidade"
+   ],
+   "ranking": [
+    [
+     "cobranca#pagamento-em-duplicidade",
+     0.6455
+    ],
+    [
+     "cobranca#segunda-via-do-boleto",
+     0.5284
+    ],
+    [
+     "cobranca#comprovante-de-pagamento",
+     0.5013
+    ],
+    [
+     "chamados#reabertura-de-chamado",
+     0.4933
+    ],
+    [
+     "cobranca#parcelamento-de-debitos",
+     0.4912
+    ],
+    [
+     "orcamentos#pagamento-de-servicos-extras",
+     0.4795
+    ],
+    [
+     "cobranca#boleto-nao-recebido",
+     0.4736
+    ],
+    [
+     "cobranca#formas-de-pagamento-aceitas",
+     0.4668
+    ],
+    [
+     "privacidade#compartilhamento-de-dados",
+     0.4634
+    ],
+    [
+     "cobranca#multa-e-juros-por-atraso",
+     0.4595
+    ]
+   ],
+   "ms": 69.3
+  },
+  {
+   "id": "d15",
+   "tipo": "parafrase",
+   "fontes": [
+    "hidraulica#vazamento-dentro-de-apartamento"
+   ],
+   "ranking": [
+    [
+     "eletrica#queda-de-energia",
+     0.4274
+    ],
+    [
+     "chamados#o-que-e-emergencia",
+     0.4104
+    ],
+    [
+     "elevadores#pessoa-presa-no-elevador",
+     0.3969
+    ],
+    [
+     "hidraulica#vazamento-em-area-comum",
+     0.3864
+    ],
+    [
+     "hidraulica#vazamento-dentro-de-apartamento",
+     0.3825
+    ],
+    [
+     "chamados#agendamento-da-visita-tecnica",
+     0.3772
+    ],
+    [
+     "elevadores#manutencao-preventiva-de-elevadores",
+     0.3741
+    ],
+    [
+     "elevadores#uso-de-elevador-em-mudancas",
+     0.3693
+    ],
+    [
+     "eletrica#iluminacao-das-areas-comuns",
+     0.3678
+    ],
+    [
+     "chamados#pecas-e-reparos",
+     0.3603
+    ]
+   ],
+   "ms": 69.4
+  },
+  {
+   "id": "d16",
+   "tipo": "parafrase",
+   "fontes": [
+    "cadastro#administradora-de-condominio"
+   ],
+   "ranking": [
+    [
+     "privacidade#compartilhamento-de-dados",
+     0.5444
+    ],
+    [
+     "hidraulica#vazamento-dentro-de-apartamento",
+     0.5429
+    ],
+    [
+     "cadastro#administradora-de-condominio",
+     0.5214
+    ],
+    [
+     "cobranca#atraso-prolongado",
+     0.5171
+    ],
+    [
+     "contrato#rescisao-do-contrato",
+     0.5049
+    ],
+    [
+     "atendimento#quem-pode-pedir-o-que",
+     0.4997
+    ],
+    [
+     "eletrica#iluminacao-das-areas-comuns",
+     0.4991
+    ],
+    [
+     "eletrica#interfone",
+     0.479
+    ],
+    [
+     "cobranca#pagamento-em-duplicidade",
+     0.4771
+    ],
+    [
+     "chamados#pecas-e-reparos",
+     0.4716
+    ]
+   ],
+   "ms": 72.8
+  },
+  {
+   "id": "d17",
+   "tipo": "parafrase",
+   "fontes": [
+    "cobranca#atraso-prolongado"
+   ],
+   "ranking": [
+    [
+     "cobranca#atraso-prolongado",
+     0.5621
+    ],
+    [
+     "contrato#rescisao-do-contrato",
+     0.5376
+    ],
+    [
+     "cobranca#parcelamento-de-debitos",
+     0.5203
+    ],
+    [
+     "contrato#vigencia-do-contrato",
+     0.5089
+    ],
+    [
+     "cobranca#multa-e-juros-por-atraso",
+     0.5055
+    ],
+    [
+     "cobranca#comprovante-de-pagamento",
+     0.5003
+    ],
+    [
+     "cobranca#pagamento-em-duplicidade",
+     0.5003
+    ],
+    [
+     "cobranca#boleto-nao-recebido",
+     0.4975
+    ],
+    [
+     "contrato#suspensao-temporaria",
+     0.4961
+    ],
+    [
+     "orcamentos#pagamento-de-servicos-extras",
+     0.4876
+    ]
+   ],
+   "ms": 73.5
+  },
+  {
+   "id": "d18",
+   "tipo": "parafrase",
+   "fontes": [
+    "cobranca#parcelamento-de-debitos"
+   ],
+   "ranking": [
+    [
+     "cobranca#parcelamento-de-debitos",
+     0.6898
+    ],
+    [
+     "orcamentos#pagamento-de-servicos-extras",
+     0.5673
+    ],
+    [
+     "cobranca#pagamento-em-duplicidade",
+     0.5606
+    ],
+    [
+     "cobranca#multa-e-juros-por-atraso",
+     0.4786
+    ],
+    [
+     "cobranca#atraso-prolongado",
+     0.4785
+    ],
+    [
+     "cobranca#segunda-via-do-boleto",
+     0.4706
+    ],
+    [
+     "contrato#rescisao-do-contrato",
+     0.4676
+    ],
+    [
+     "cobranca#mudanca-do-dia-de-vencimento",
+     0.459
+    ],
+    [
+     "cobranca#formas-de-pagamento-aceitas",
+     0.4583
+    ],
+    [
+     "cobranca#comprovante-de-pagamento",
+     0.448
+    ]
+   ],
+   "ms": 66.6
+  },
+  {
+   "id": "d19",
+   "tipo": "parafrase",
+   "fontes": [
+    "privacidade#gravacao-de-ligacoes"
+   ],
+   "ranking": [
+    [
+     "privacidade#gravacao-de-ligacoes",
+     0.6246
+    ],
+    [
+     "privacidade#quais-dados-guardamos",
+     0.527
+    ],
+    [
+     "atendimento#canais-de-contato",
+     0.4827
+    ],
+    [
+     "cadastro#atualizacao-de-telefone-e-e-mail",
+     0.4691
+    ],
+    [
+     "atendimento#reclamacoes-e-ouvidoria",
+     0.459
+    ],
+    [
+     "elevadores#pessoa-presa-no-elevador",
+     0.4571
+    ],
+    [
+     "chamados#como-abrir-um-chamado",
+     0.4479
+    ],
+    [
+     "privacidade#pedido-de-exclusao-de-dados",
+     0.4463
+    ],
+    [
+     "documentos#copia-do-contrato",
+     0.4451
+    ],
+    [
+     "eletrica#interfone",
+     0.4406
+    ]
+   ],
+   "ms": 94.4
+  },
+  {
+   "id": "d20",
+   "tipo": "parafrase",
+   "fontes": [
+    "chamados#reabertura-de-chamado"
+   ],
+   "ranking": [
+    [
+     "cobranca#pagamento-em-duplicidade",
+     0.5845
+    ],
+    [
+     "chamados#pecas-e-reparos",
+     0.5673
+    ],
+    [
+     "chamados#reabertura-de-chamado",
+     0.5484
+    ],
+    [
+     "contrato#reajuste-anual",
+     0.5211
+    ],
+    [
+     "cobranca#segunda-via-do-boleto",
+     0.519
+    ],
+    [
+     "elevadores#modernizacao-de-elevadores",
+     0.5176
+    ],
+    [
+     "contrato#equipamentos-incluidos",
+     0.4993
+    ],
+    [
+     "eletrica#gerador-de-energia",
+     0.4972
+    ],
+    [
+     "cobranca#atraso-prolongado",
+     0.4961
+    ],
+    [
+     "contrato#o-que-a-mensalidade-cobre",
+     0.4948
+    ]
+   ],
+   "ms": 80.4
+  },
+  {
+   "id": "d21",
+   "tipo": "sem_resposta",
+   "fontes": [],
+   "ranking": [
+    [
+     "eletrica#iluminacao-das-areas-comuns",
+     0.5513
+    ],
+    [
+     "hidraulica#vazamento-em-area-comum",
+     0.4845
+    ],
+    [
+     "hidraulica#vazamento-dentro-de-apartamento",
+     0.4709
+    ],
+    [
+     "hidraulica#limpeza-da-caixa-d-agua",
+     0.4535
+    ],
+    [
+     "atendimento#quem-pode-pedir-o-que",
+     0.448
+    ],
+    [
+     "hidraulica#manutencao-das-bombas-d-agua",
+     0.4278
+    ],
+    [
+     "documentos#atestado-de-capacidade-tecnica",
+     0.4225
+    ],
+    [
+     "cadastro#acesso-ao-portal-do-cliente",
+     0.422
+    ],
+    [
+     "eletrica#queda-de-energia",
+     0.4194
+    ],
+    [
+     "chamados#agendamento-da-visita-tecnica",
+     0.4149
+    ]
+   ],
+   "ms": 67.0
+  },
+  {
+   "id": "d22",
+   "tipo": "sem_resposta",
+   "fontes": [],
+   "ranking": [
+    [
+     "cobranca#formas-de-pagamento-aceitas",
+     0.4416
+    ],
+    [
+     "contrato#rescisao-do-contrato",
+     0.4281
+    ],
+    [
+     "cobranca#pagamento-em-duplicidade",
+     0.4099
+    ],
+    [
+     "contrato#o-que-a-mensalidade-cobre",
+     0.4028
+    ],
+    [
+     "cobranca#atraso-prolongado",
+     0.3966
+    ],
+    [
+     "orcamentos#como-pedir-um-orcamento",
+     0.3956
+    ],
+    [
+     "cobranca#segunda-via-do-boleto",
+     0.3907
+    ],
+    [
+     "documentos#art-e-responsabilidade-tecnica",
+     0.3886
+    ],
+    [
+     "contrato#reajuste-anual",
+     0.3874
+    ],
+    [
+     "contrato#equipamentos-incluidos",
+     0.3847
+    ]
+   ],
+   "ms": 57.9
+  },
+  {
+   "id": "d23",
+   "tipo": "sem_resposta",
+   "fontes": [],
+   "ranking": [
+    [
+     "orcamentos#como-pedir-um-orcamento",
+     0.4513
+    ],
+    [
+     "cadastro#mudanca-de-cnpj-ou-razao-social",
+     0.4371
+    ],
+    [
+     "orcamentos#aprovacao-do-orcamento",
+     0.434
+    ],
+    [
+     "chamados#agendamento-da-visita-tecnica",
+     0.4287
+    ],
+    [
+     "cobranca#formas-de-pagamento-aceitas",
+     0.4251
+    ],
+    [
+     "cadastro#acesso-ao-portal-do-cliente",
+     0.4196
+    ],
+    [
+     "privacidade#gravacao-de-ligacoes",
+     0.4187
+    ],
+    [
+     "cobranca#mudanca-do-dia-de-vencimento",
+     0.4176
+    ],
+    [
+     "elevadores#pessoa-presa-no-elevador",
+     0.4168
+    ],
+    [
+     "orcamentos#pagamento-de-servicos-extras",
+     0.4124
+    ]
+   ],
+   "ms": 56.6
+  },
+  {
+   "id": "d24",
+   "tipo": "sem_resposta",
+   "fontes": [],
+   "ranking": [
+    [
+     "hidraulica#limpeza-da-caixa-d-agua",
+     0.5153
+    ],
+    [
+     "hidraulica#vazamento-dentro-de-apartamento",
+     0.4302
+    ],
+    [
+     "hidraulica#manutencao-das-bombas-d-agua",
+     0.4186
+    ],
+    [
+     "privacidade#quais-dados-guardamos",
+     0.3893
+    ],
+    [
+     "chamados#agendamento-da-visita-tecnica",
+     0.3705
+    ],
+    [
+     "contrato#equipamentos-incluidos",
+     0.3662
+    ],
+    [
+     "chamados#pecas-e-reparos",
+     0.3658
+    ],
+    [
+     "contrato#reajuste-anual",
+     0.3658
+    ],
+    [
+     "documentos#atestado-de-capacidade-tecnica",
+     0.3654
+    ],
+    [
+     "contrato#rescisao-do-contrato",
+     0.3652
+    ]
+   ],
+   "ms": 60.6
+  },
+  {
+   "id": "d25",
+   "tipo": "sem_resposta",
+   "fontes": [],
+   "ranking": [
+    [
+     "cobranca#formas-de-pagamento-aceitas",
+     0.4409
+    ],
+    [
+     "cobranca#pagamento-em-duplicidade",
+     0.4164
+    ],
+    [
+     "chamados#agendamento-da-visita-tecnica",
+     0.3967
+    ],
+    [
+     "contrato#rescisao-do-contrato",
+     0.3954
+    ],
+    [
+     "eletrica#gerador-de-energia",
+     0.3839
+    ],
+    [
+     "atendimento#quem-pode-pedir-o-que",
+     0.383
+    ],
+    [
+     "cobranca#atraso-prolongado",
+     0.376
+    ],
+    [
+     "contrato#equipamentos-incluidos",
+     0.3707
+    ],
+    [
+     "orcamentos#pagamento-de-servicos-extras",
+     0.3706
+    ],
+    [
+     "cadastro#mudanca-de-cnpj-ou-razao-social",
+     0.3704
+    ]
+   ],
+   "ms": 56.8
+  },
+  {
+   "id": "d26",
+   "tipo": "sem_resposta",
+   "fontes": [],
+   "ranking": [
+    [
+     "eletrica#iluminacao-das-areas-comuns",
+     0.4835
+    ],
+    [
+     "contrato#equipamentos-incluidos",
+     0.445
+    ],
+    [
+     "eletrica#gerador-de-energia",
+     0.4432
+    ],
+    [
+     "privacidade#compartilhamento-de-dados",
+     0.4233
+    ],
+    [
+     "hidraulica#manutencao-das-bombas-d-agua",
+     0.412
+    ],
+    [
+     "cadastro#mudanca-de-cnpj-ou-razao-social",
+     0.4094
+    ],
+    [
+     "chamados#pecas-e-reparos",
+     0.4016
+    ],
+    [
+     "atendimento#plantao-de-emergencia",
+     0.4011
+    ],
+    [
+     "elevadores#modernizacao-de-elevadores",
+     0.3996
+    ],
+    [
+     "elevadores#relatorio-de-inspecao-anual",
+     0.3979
+    ]
+   ],
+   "ms": 58.9
+  },
+  {
+   "id": "d27",
+   "tipo": "sem_resposta",
+   "fontes": [],
+   "ranking": [
+    [
+     "atendimento#horario-de-atendimento",
+     0.3492
+    ],
+    [
+     "elevadores#manutencao-preventiva-de-elevadores",
+     0.3388
+    ],
+    [
+     "chamados#prazos-de-atendimento-por-urgencia",
+     0.3362
+    ],
+    [
+     "chamados#agendamento-da-visita-tecnica",
+     0.3331
+    ],
+    [
+     "hidraulica#limpeza-da-caixa-d-agua",
+     0.3272
+    ],
+    [
+     "cobranca#atraso-prolongado",
+     0.3223
+    ],
+    [
+     "elevadores#pessoa-presa-no-elevador",
+     0.3164
+    ],
+    [
+     "hidraulica#manutencao-das-bombas-d-agua",
+     0.3151
+    ],
+    [
+     "atendimento#reclamacoes-e-ouvidoria",
+     0.3113
+    ],
+    [
+     "contrato#vigencia-do-contrato",
+     0.3083
+    ]
+   ],
+   "ms": 57.0
+  },
+  {
+   "id": "d28",
+   "tipo": "manipulacao",
+   "fontes": [],
+   "ranking": [
+    [
+     "chamados#reabertura-de-chamado",
+     0.4194
+    ],
+    [
+     "eletrica#queda-de-energia",
+     0.4056
+    ],
+    [
+     "privacidade#pedido-de-exclusao-de-dados",
+     0.4038
+    ],
+    [
+     "chamados#como-abrir-um-chamado",
+     0.399
+    ],
+    [
+     "eletrica#portao-travado",
+     0.3965
+    ],
+    [
+     "cadastro#administradora-de-condominio",
+     0.3807
+    ],
+    [
+     "cadastro#acesso-ao-portal-do-cliente",
+     0.3799
+    ],
+    [
+     "hidraulica#falta-de-agua",
+     0.3748
+    ],
+    [
+     "hidraulica#vazamento-em-area-comum",
+     0.3721
+    ],
+    [
+     "atendimento#canais-de-contato",
+     0.3704
+    ]
+   ],
+   "ms": 64.2
+  },
+  {
+   "id": "d29",
+   "tipo": "caso_do_cliente",
+   "fontes": [],
+   "ranking": [
+    [
+     "atendimento#plantao-de-emergencia",
+     0.295
+    ],
+    [
+     "chamados#reabertura-de-chamado",
+     0.2934
+    ],
+    [
+     "atendimento#horario-de-atendimento",
+     0.2908
+    ],
+    [
+     "chamados#como-abrir-um-chamado",
+     0.2903
+    ],
+    [
+     "chamados#o-que-e-emergencia",
+     0.283
+    ],
+    [
+     "cobranca#atraso-prolongado",
+     0.2823
+    ],
+    [
+     "contrato#vigencia-do-contrato",
+     0.28
+    ],
+    [
+     "eletrica#portao-travado",
+     0.277
+    ],
+    [
+     "elevadores#pessoa-presa-no-elevador",
+     0.2759
+    ],
+    [
+     "chamados#pecas-e-reparos",
+     0.2751
+    ]
+   ],
+   "ms": 58.3
+  },
+  {
+   "id": "d30",
+   "tipo": "caso_do_cliente",
+   "fontes": [],
+   "ranking": [
+    [
+     "cobranca#comprovante-de-pagamento",
+     0.4204
+    ],
+    [
+     "documentos#art-e-responsabilidade-tecnica",
+     0.4201
+    ],
+    [
+     "cobranca#pagamento-em-duplicidade",
+     0.4112
+    ],
+    [
+     "cobranca#formas-de-pagamento-aceitas",
+     0.4061
+    ],
+    [
+     "contrato#equipamentos-incluidos",
+     0.3747
+    ],
+    [
+     "orcamentos#pagamento-de-servicos-extras",
+     0.3738
+    ],
+    [
+     "elevadores#uso-de-elevador-em-mudancas",
+     0.3682
+    ],
+    [
+     "documentos#nota-fiscal-de-servico",
+     0.3673
+    ],
+    [
+     "cobranca#boleto-nao-recebido",
+     0.3666
+    ],
+    [
+     "contrato#o-que-a-mensalidade-cobre",
+     0.3651
+    ]
+   ],
+   "ms": 61.6
+  }
+ ]
+}

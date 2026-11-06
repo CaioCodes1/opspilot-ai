@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.domain.enums import StepStatus
+from app.domain.knowledge import KNOWLEDGE_TOOL
 from app.domain.text import normalize_text
 from app.policy.engine import operations_requested
 from app.tools.catalog import CATALOG, ToolClass
@@ -58,6 +59,10 @@ def _customer_paid_but_invoice_pending(message: str, history: Sequence[ToolOutco
     return pending and bool(_CUSTOMER_SAYS_PAID.search(normalize_text(message)))
 
 
+def _base_found_nothing(step: ToolOutcome) -> bool:
+    return step.tool == KNOWLEDGE_TOOL and not step.output.get("trechos")
+
+
 def options_for_step(message: str, history: Sequence[ToolOutcome]) -> StepOptions:
     requested = operations_requested(message)
     # Depois de encaminhar ou pedir aprovação, o caso saiu das mãos do agente. Isso vem antes de
@@ -76,7 +81,9 @@ def options_for_step(message: str, history: Sequence[ToolOutcome]) -> StepOption
         )
 
     last = history[-1]
-    if last.status is not StepStatus.OK:
+    # A recusa por falta de evidência: a base não trata do assunto, então o modelo não tem como
+    # terminar como resolvido. Nem precisa acertar a recusa: a opção nem existe neste passo.
+    if last.status is not StepStatus.OK or _base_found_nothing(last):
         return StepOptions(frozenset({FINISH, "encaminhar_solicitacao"}), _UNRESOLVED)
 
     outcomes = _UNRESOLVED

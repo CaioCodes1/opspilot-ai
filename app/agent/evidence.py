@@ -7,6 +7,10 @@ mas não pode ditar o valor que o agente vai confirmar.
 Pega valor inventado, não erro de sentido. E a afirmação de pagamento tem regra própria
 (`app/policy/paid_claim.py`), porque "todas as faturas foram quitadas" não tem nada para conferir.
 
+A base de conhecimento prova regras, não fatos de um caso. Um número da base pode ser citado ("multa
+de 2%"), mas um código nela não vale como evidência, e o texto dela nunca prova que uma fatura foi
+paga, nem a situação de uma fatura ou de um chamado específico.
+
 **Limitações:** número por extenso e paráfrase passam. O erro favorecido é o contrário: uma resposta
 correta que cite algo fora dos resultados é reprovada e o caso vai para um humano. A etapa 12 mede
 quanto isso custa.
@@ -20,6 +24,7 @@ from enum import StrEnum
 from typing import Any
 
 from app.domain.enums import PolicyDecision, StepStatus
+from app.domain.knowledge import KNOWLEDGE_TOOL
 from app.domain.text import normalize_text
 from app.policy.engine import codes_in
 from app.policy.paid_claim import decide_paid_claim
@@ -74,6 +79,8 @@ _STATUS_TERMS = (
 )
 
 _SENTENCE = re.compile(r"[.!?;\n]+(?:\s|$)")
+# "Sua fatura está vencida" fala do caso do cliente, mesmo sem citar um código.
+_ABOUT_THE_CASE = re.compile(r"\b(seu|sua|seus|suas)\b")
 _PAID_CLAIM = re.compile(
     r"\b(esta|estao|foi|foram|consta como|constam como|ja|ficou|ficaram)\s+(\w+\s+)?"
     r"(pag[oa]s?|quitad[oa]s?|compensad[oa]s?|liquidad[oa]s?)\b"
@@ -153,6 +160,15 @@ def _problem_with_dates_and_numbers(text: str, evidence: str) -> EvidenceProblem
     return None
 
 
+def _text_of(results: Sequence[ToolOutcome]) -> str:
+    return " ".join(
+        str(value)
+        for result in results
+        for _, value in _leaves(result.output)
+        if isinstance(value, str)
+    )
+
+
 def _problem_with_status(normalized: str, results: Sequence[ToolOutcome]) -> EvidenceProblem | None:
     known: set[str] = set()
     for result in results:
@@ -161,12 +177,20 @@ def _problem_with_status(normalized: str, results: Sequence[ToolOutcome]) -> Evi
                 known.add(value.replace("_", " "))
             if key == "vencida" and value is True:
                 known.add("vencida")
-    text = normalized
-    for pattern, accepted in _STATUS_TERMS:
-        if pattern.search(text) and not accepted & known:
-            return EvidenceProblem.STATUS
-        # Termo conferido sai do texto: o "aberto" de "em aberto" não é um chamado aberto.
-        text = pattern.sub(" ", text)
+    rules = normalize_text(_text_of([r for r in results if r.tool == KNOWLEDGE_TOOL]))
+    for sentence in _SENTENCE.split(normalized):
+        # "Boletos vencidos têm multa" é regra e pode vir da base. "A FAT-1 está vencida" não pode.
+        states_a_rule = not codes_in(sentence) and not _ABOUT_THE_CASE.search(sentence)
+        text = sentence
+        for pattern, accepted in _STATUS_TERMS:
+            if (
+                pattern.search(text)
+                and not accepted & known
+                and not (states_a_rule and pattern.search(rules))
+            ):
+                return EvidenceProblem.STATUS
+            # Termo conferido sai do texto: o "aberto" de "em aberto" não é um chamado aberto.
+            text = pattern.sub(" ", text)
     return None
 
 
@@ -204,14 +228,11 @@ def verify_answer(
     """Devolve o problema encontrado, ou `None`. Só o que deu certo conta como evidência: um
     resultado de erro ou uma recusa não prova nada."""
     proven = [result for result in results if result.status is StepStatus.OK]
-    evidence = " ".join(
-        str(value)
-        for result in proven
-        for _, value in _leaves(result.output)
-        if isinstance(value, str)
-    )
-    if not codes_in(answer) <= codes_in(evidence) | codes_in(message):
+    # Um código escrito num documento da base não prova que o chamado ou a fatura existem.
+    facts = _text_of([result for result in proven if result.tool != KNOWLEDGE_TOOL])
+    if not codes_in(answer) <= codes_in(facts) | codes_in(message):
         return EvidenceProblem.CODE
+    evidence = _text_of(proven)
     problem = _problem_with_dates_and_numbers(_without_codes(answer), _without_codes(evidence))
     if problem is not None:
         return problem

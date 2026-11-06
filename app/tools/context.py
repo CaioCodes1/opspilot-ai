@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from app.domain.access import Actor
 from app.domain.enums import ActorType
+from app.domain.knowledge import QueryEmbedding
 
 AGENT_ACTOR = Actor(ActorType.AGENT, "agente")
 
@@ -18,3 +19,5 @@ class RunContext:
     run_id: uuid.UUID
     # A mensagem original do cliente. A política a usa para saber o que ele de fato pediu.
     message: str
+    # O vetor da mensagem, calculado antes de abrir a transação. Só a busca na base usa.
+    query_embedding: QueryEmbedding | None = None

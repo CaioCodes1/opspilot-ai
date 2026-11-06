@@ -1,7 +1,8 @@
 # Porta do modelo e classificação
 
-O backend fala com o modelo por uma porta com um único pedido: mensagens e um JSON Schema entram, um
-objeto JSON sai. Em cima dela está a classificação da solicitação.
+O backend fala com o modelo por uma porta com um pedido principal: mensagens e um JSON Schema entram, um
+objeto JSON sai. Em cima dela está a classificação da solicitação. O outro pedido, `embed`, transforma textos em
+vetores para a busca, e é tratado em [docs/conhecimento.md](conhecimento.md).
 
 ```mermaid
 flowchart LR

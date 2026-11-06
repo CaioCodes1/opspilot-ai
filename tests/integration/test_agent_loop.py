@@ -191,7 +191,7 @@ def test_a_execucao_guarda_modelo_versao_e_tokens(app_engine: Engine, caso: Cria
 
     linha = _execucao(app_engine, contexto)
     assert linha.model == "fake"
-    assert linha.prompt_version == "agente-v1"
+    assert linha.prompt_version == "agente-v2"
     assert linha.input_tokens > 0
     assert linha.output_tokens > 0
 

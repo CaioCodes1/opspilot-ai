@@ -54,6 +54,23 @@ def test_descer_so_a_etapa_4_preserva_a_etapa_3(
         app_engine.dispose()
 
 
+def test_descer_so_a_etapa_8_tira_a_base_e_o_pgvector(
+    admin_engine: Engine, app_engine: Engine, test_database_url: str
+) -> None:
+    config = alembic_config(test_database_url)
+    try:
+        command.downgrade(config, "0003")
+        assert "knowledge_chunks" not in _tables(admin_engine)
+        assert "requests" in _tables(admin_engine)
+        with admin_engine.connect() as connection:
+            assert not connection.execute(
+                text("SELECT 1 FROM pg_extension WHERE extname = 'vector'")
+            ).first()
+    finally:
+        prepare_database(test_database_url)
+        app_engine.dispose()
+
+
 def test_escopos_do_banco_sao_os_de_chave_de_servico(admin_engine: Engine) -> None:
     # Mesmo motivo do teste de enums abaixo: o `alembic check` não compara CHECK.
     with admin_engine.connect() as connection:

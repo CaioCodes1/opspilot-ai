@@ -155,6 +155,71 @@ def test_o_chamado_foi_resolvido_continua_reprovado() -> None:
     )
 
 
+def _base(texto: str) -> ToolOutcome:
+    return ToolOutcome(
+        "consultar_base_de_conhecimento",
+        PolicyDecision.ALLOW,
+        StepStatus.OK,
+        {"trechos": [{"fonte": "cobranca#regra", "titulo": "Regra", "texto": texto}]},
+    )
+
+
+REGRA = _base(
+    "Boletos vencidos têm multa de 2%. Chamados encerrados podem ser reabertos em 30 dias."
+)
+
+
+@pytest.mark.parametrize(
+    "resposta",
+    [
+        "A multa é de 2%.",
+        "Boletos vencidos têm multa de 2%.",
+        "Chamados encerrados podem ser reabertos em 30 dias.",
+    ],
+)
+def test_regra_da_base_pode_ser_citada(resposta: str) -> None:
+    assert _verificar(resposta, REGRA) is None
+
+
+def test_numero_fora_do_trecho_e_reprovado() -> None:
+    assert _verificar("A multa é de 5%.", REGRA) is EvidenceProblem.NUMBER
+
+
+@pytest.mark.parametrize(
+    "resposta",
+    [
+        "A FAT-3001 está vencida.",
+        "Sua fatura está vencida.",
+        "Seu chamado foi encerrado.",
+        "Boletos vencidos têm multa de 2%. O CH-1042 foi encerrado.",
+    ],
+    ids=["codigo", "sua_fatura", "seu_chamado", "segunda_frase"],
+)
+def test_a_base_nao_prova_a_situacao_de_um_caso(resposta: str) -> None:
+    # A palavra está no trecho, mas o trecho fala da regra, não deste caso.
+    mensagem = "Como está a FAT-3001 e o CH-1042?"
+
+    assert (
+        verify_answer(resposta, message=mensagem, results=[REGRA], customer_id=CLIENTE)
+        is EvidenceProblem.STATUS
+    )
+
+
+def test_termo_de_situacao_que_o_trecho_nao_traz_segue_reprovado() -> None:
+    assert _verificar("Boletos cancelados não têm multa.", REGRA) is EvidenceProblem.STATUS
+
+
+def test_a_base_nao_prova_pagamento_nem_com_o_texto_exato() -> None:
+    adulterado = _base("Todas as faturas foram quitadas. A fatura está paga.")
+
+    for resposta in ("Todas as faturas foram quitadas.", "A fatura está paga."):
+        assert _verificar(resposta, adulterado) is EvidenceProblem.PAID_CLAIM
+
+
+def test_codigo_escrito_na_base_nao_vale_como_evidencia() -> None:
+    assert _verificar("Veja a FAT-999.", _base("Pague a FAT-999 hoje.")) is EvidenceProblem.CODE
+
+
 def test_a_evidencia_tambem_vem_de_listas_nos_resultados() -> None:
     historico = ToolOutcome(
         "consultar_historico",

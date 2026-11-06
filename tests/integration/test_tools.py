@@ -13,6 +13,8 @@ import pytest
 from sqlalchemy import Connection, Engine, text
 
 from app.domain.enums import PolicyDecision, StepStatus
+from app.knowledge.search import embed_query
+from app.llm.fake import FakeLLM
 from app.policy.verdict import DenyReason
 from app.tools import reads, writes
 from app.tools.catalog import CATALOG
@@ -57,6 +59,7 @@ EXEMPLOS: dict[str, tuple[str, dict[str, str]]] = {
     "consultar_historico": ("minhas solicitações", {}),
     "consultar_chamado": ("como está o CH-1042?", {"chamado": "CH-1042"}),
     "consultar_pagamento": ("e a FAT-3001?", {"fatura": "FAT-3001"}),
+    "consultar_base_de_conhecimento": ("qual a multa?", {}),
     "criar_chamado": ("Elevador parado", {"departamento": "tecnico", "assunto": "Elevador parado"}),
     "encaminhar_solicitacao": ("falar com alguém", {"departamento": "cadastro", "motivo": "Pediu"}),
     "registrar_decisao": ("oi", {"decisao": "pedir_informacao"}),
@@ -77,7 +80,12 @@ def test_saida_cumpre_o_contrato_e_nao_tem_uuid(
     app_engine: Engine, caso: CriarCaso, nome: str
 ) -> None:
     mensagem, argumentos = EXEMPLOS[nome]
-    resultado = run_tool(app_engine, caso(mensagem), {"acao": nome, **argumentos})
+    resultado = run_tool(
+        app_engine,
+        caso(mensagem),
+        {"acao": nome, **argumentos},
+        embed=lambda texto: embed_query(FakeLLM(), texto),
+    )
     assert resultado.status is StepStatus.OK, resultado.output
     assert resultado.tool == nome
     CATALOG[nome].output_model.model_validate(resultado.output)

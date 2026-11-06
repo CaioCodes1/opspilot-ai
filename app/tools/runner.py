@@ -5,7 +5,8 @@ e pela política, nesta ordem. Cada chamada abre e fecha a própria transação,
 fica aberta enquanto o modelo pensa no passo seguinte.
 """
 
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from typing import Any
 
 from pydantic import ValidationError
@@ -13,12 +14,17 @@ from sqlalchemy import Connection, Engine, select
 
 from app.db.models import Invoice
 from app.domain.enums import AuditAction, PolicyDecision, StepStatus
+from app.domain.knowledge import QueryEmbedding
 from app.policy.engine import Situation, decide
 from app.policy.verdict import DenyReason, InvoiceFacts, Verdict, deny
 from app.services.audit import record_action
 from app.tools.catalog import CATALOG
 from app.tools.context import AGENT_ACTOR, RunContext
-from app.tools.contracts import SolicitarAprovacaoHumana, ToolErrorOut
+from app.tools.contracts import (
+    ConsultarBaseDeConhecimento,
+    SolicitarAprovacaoHumana,
+    ToolErrorOut,
+)
 
 # O motivo completo fica na auditoria. Para o modelo, fatura de outro cliente é igual a fatura
 # inexistente: ele repete o que lê, e a resposta iria parar na mensagem ao cliente.
@@ -98,8 +104,14 @@ def run_tool(
     raw: object,
     *,
     known_codes: frozenset[str] = frozenset(),
+    embed: Callable[[str], QueryEmbedding] | None = None,
 ) -> ToolOutcome:
+    """Uma falha ao calcular o vetor da busca sobe como `LLMError`: não é decisão da política, e
+    quem sabe o que fazer com o modelo fora do ar é o laço."""
     call, tool, refusal = _validated(raw)
+    # Invariante 4: o vetor sai do modelo, então é calculado antes de abrir a transação.
+    if embed is not None and isinstance(call, ConsultarBaseDeConhecimento):
+        context = replace(context, query_embedding=embed(context.message))
     with engine.begin() as connection:
         if refusal is not None:
             return _refuse(connection, context, tool, refusal)

@@ -1,10 +1,14 @@
 import uuid
+from collections.abc import Callable, Sequence
 from datetime import datetime
 from enum import StrEnum
+from typing import Any
 
-from sqlalchemy import DateTime, Enum, MetaData, func
+from sqlalchemy import DateTime, Dialect, Enum, MetaData, func
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql.base import ischema_names
 from sqlalchemy.orm import DeclarativeBase, MappedColumn, mapped_column
+from sqlalchemy.types import UserDefinedType
 
 # Papel sem superusuário usado pela API e pelo worker. As migrações rodam com outro.
 APP_ROLE = "opspilot_app"
@@ -20,6 +24,29 @@ _NAMING = {
 
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=_NAMING)
+
+
+class Vector(UserDefinedType[Sequence[float]]):
+    """A coluna `vector` do pgvector. Para o banco, o valor é um texto como `[0.1,0.2]`, e estas
+    poucas linhas bastam: não compensa uma dependência a mais só para isso."""
+
+    cache_ok = True
+
+    def __init__(self, dimensions: int) -> None:
+        self.dimensions = dimensions
+
+    def get_col_spec(self, **_: Any) -> str:
+        return f"vector({self.dimensions})"
+
+    def bind_processor(self, dialect: Dialect) -> Callable[[Sequence[float] | None], str | None]:
+        def process(value: Sequence[float] | None) -> str | None:
+            return None if value is None else f"[{','.join(repr(float(v)) for v in value)}]"
+
+        return process
+
+
+# Sem isto, o `alembic check` não reconhece a coluna ao ler o banco e não a compara com o modelo.
+ischema_names["vector"] = Vector
 
 
 def enum_type(enum: type[StrEnum], name: str) -> Enum:

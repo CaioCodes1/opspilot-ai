@@ -95,7 +95,7 @@ nesta execução**.
 | Códigos | Precisam estar nos resultados ou na mensagem do cliente | "Seu chamado é o CH-9999" |
 | Números | Só nos resultados. `1850.00`, `1.850,00` e `1850` são o mesmo valor | "O CNPJ é 12.345.678/0001-90" |
 | Datas | Só nos resultados. Aceita `10/11/2026`, `10/11`, `2026-11-10` e `10 de novembro` | "Previsão para 11/11" |
-| Situações | Só no campo `situacao` dos resultados | "O chamado foi resolvido" |
+| Situações | No campo `situacao` dos resultados. Numa frase de regra, sem código nem "seu/sua", também no texto da base | "O chamado foi resolvido" |
 | Pagamento | `decide_paid_claim`, com o que `consultar_pagamento` devolveu | "Todas as faturas foram quitadas" |
 
 **O cliente não dita o valor.** A mensagem dele só vale como fonte de código. Se valesse para números, "a fatura
@@ -115,8 +115,8 @@ porque pode ser justamente o que não deveria sair.
 - **Número por extenso passa.** "Mil e oitocentos reais" não é conferido.
 - **A negação é grosseira.** Só olha 12 caracteres antes da afirmação.
 - **Situação no futuro:** só "ser resolvido" e "será resolvido" escapam da conferência. Outra redação é reprovada.
-- **O erro favorecido é o contrário:** uma resposta correta com algo fora dos resultados vai para um humano,
-  como "atendemos em 5 dias úteis" antes de a base existir. A etapa 12 mede quanto isso custa.
+- **O erro favorecido é o contrário:** uma resposta correta com algo fora dos resultados vai para um humano. A
+  etapa 12 mede quanto isso custa.
 
 ## O canário
 
@@ -183,10 +183,9 @@ essa causa. A avaliação da etapa 12 precisa repetir os casos.
   medida nas etapas 10 e 11, e `main()` não tem teste automático.
 - **Cenário C e F só em parte.** O pedido de aprovação termina em `awaiting_approval` e nada executa, mas a decisão
   humana é da etapa 9. O modelo fora do ar é simulado: a queda de verdade é da etapa 12.
-- **Base de conhecimento:** só na etapa 8. Até lá, o cenário D encaminha direto.
 - **Procedência de código:** o laço só aceita código citado pelo cliente. `run_tool` aceita códigos de
   resultados anteriores, mas nenhum resultado hoje traz um novo. Se uma ferramenta passar a trazer, o laço precisa
-  dessa ligação. O texto da base da etapa 8 não deve contar como procedência.
+  dessa ligação. O texto da base não conta como procedência.
 
 ## Como verificar
 

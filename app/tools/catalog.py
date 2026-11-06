@@ -1,7 +1,6 @@
 """Tudo o que o agente pode fazer. O que não está aqui não existe para ele.
 
 Baixa e estorno não estão: uma aprovação só cria o pedido, e quem executa é o backend.
-`consultar_base_de_conhecimento` entra na etapa 8, junto com a base.
 """
 
 from collections.abc import Callable, Mapping
@@ -66,6 +65,15 @@ _TOOLS = (
         contracts.ConsultarPagamento,
         contracts.PagamentoOut,
         reads.consultar_pagamento,
+    ),
+    Tool(
+        "consultar_base_de_conhecimento",
+        ToolClass.READ,
+        "Busca regras, prazos e procedimentos da empresa pela mensagem do cliente. "
+        "Não recebe parâmetros.",
+        contracts.ConsultarBaseDeConhecimento,
+        contracts.BaseDeConhecimentoOut,
+        reads.consultar_base_de_conhecimento,
     ),
     Tool(
         "criar_chamado",

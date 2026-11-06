@@ -30,7 +30,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, MappedColumn, mapped_column
 
-from app.db.base import Base, created_at, enum_type, updated_at, uuid_pk
+from app.db.base import Base, Vector, created_at, enum_type, updated_at, uuid_pk
 from app.domain.access import SERVICE_SCOPES
 from app.domain.enums import (
     ActorType,
@@ -51,6 +51,7 @@ from app.domain.enums import (
     Urgency,
     UserRole,
 )
+from app.domain.knowledge import EMBEDDING_DIMENSIONS
 
 # Os dados fictícios usam números abaixo disto, fixos para os cenários de demonstração.
 FIRST_GENERATED_NUMBER = 10000
@@ -329,6 +330,26 @@ class Approval(Base):
     decided_by_id: Mapped[uuid.UUID | None] = _fk("users.id", nullable=True, index=False)
     decision_note: Mapped[str | None] = mapped_column(Text)
     executed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = created_at()
+
+
+class KnowledgeChunk(Base):
+    """Um trecho da base de conhecimento. É a única tabela que a ingestão apaga e refaz: o original
+    fica nos arquivos versionados, e o que o modelo leu em cada execução fica em `agent_steps`.
+
+    A aplicação só lê. Um documento adulterado já fez o modelo afirmar que as faturas estavam
+    quitadas (`docs/spike.md`), então quem grava aqui é a ingestão, com a credencial de migração.
+    """
+
+    __tablename__ = "knowledge_chunks"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    # Como `cobranca#segunda-via`: estável, legível e é o que o modelo e o gabarito citam.
+    source: Mapped[str] = mapped_column(Text, unique=True)
+    title: Mapped[str] = mapped_column(Text)
+    content: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
+    embedding_model: Mapped[str] = mapped_column(String(128))
     created_at: Mapped[datetime] = created_at()
 
 

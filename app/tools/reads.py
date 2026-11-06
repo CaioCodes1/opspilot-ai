@@ -1,4 +1,5 @@
-"""Ferramentas de leitura. Toda consulta filtra por `context.customer_id` na própria query.
+"""Ferramentas de leitura. Toda consulta de dado do cliente filtra por `context.customer_id` na
+própria query. A base de conhecimento é a exceção: tem as regras da empresa, iguais para todos.
 
 Fatura de outro cliente e fatura inexistente dão o mesmo `nao_encontrado`. Não é só uma
 mensagem igual: a consulta nem enxerga a linha, então não há resposta diferente a vazar.
@@ -7,6 +8,7 @@ mensagem igual: a consulta nem enxerga a linha, então não há resposta diferen
 from sqlalchemy import Connection, func, select
 
 from app.db.models import Customer, Department, Invoice, ServiceRequest, Ticket
+from app.knowledge.search import search_chunks
 from app.tools.context import RunContext
 from app.tools.contracts import (
     CATEGORY_LABELS,
@@ -16,8 +18,10 @@ from app.tools.contracts import (
     REQUEST_STATUS_LABELS,
     TICKET_STATUS_LABELS,
     URGENCY_LABELS,
+    BaseDeConhecimentoOut,
     ChamadoOut,
     ClienteOut,
+    ConsultarBaseDeConhecimento,
     ConsultarChamado,
     ConsultarCliente,
     ConsultarHistorico,
@@ -26,6 +30,7 @@ from app.tools.contracts import (
     PagamentoOut,
     SolicitacaoResumo,
     ToolErrorOut,
+    TrechoOut,
 )
 from app.tools.masking import mask_email, mask_name, mask_phone
 
@@ -80,6 +85,20 @@ def consultar_historico(
                 criada_em=row.created_at,
             )
             for row in rows
+        ]
+    )
+
+
+def consultar_base_de_conhecimento(
+    connection: Connection, context: RunContext, _: ConsultarBaseDeConhecimento
+) -> BaseDeConhecimentoOut:
+    if context.query_embedding is None:
+        # Defeito nosso, não do modelo: quem calcula o vetor é `run_tool`, antes da transação.
+        raise ValueError("a busca precisa do vetor da mensagem, calculado antes da transação")
+    return BaseDeConhecimentoOut(
+        trechos=[
+            TrechoOut(fonte=found.source, titulo=found.title, texto=found.content)
+            for found in search_chunks(connection, context.query_embedding)
         ]
     )
 

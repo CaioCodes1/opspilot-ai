@@ -34,9 +34,37 @@ def test_o_primeiro_passo_oferece_consultas_e_encaminhamento() -> None:
         "consultar_historico",
         "consultar_chamado",
         "consultar_pagamento",
+        "consultar_base_de_conhecimento",
         "criar_chamado",
         "encaminhar_solicitacao",
     }
+
+
+def _base(*trechos: dict[str, str]) -> ToolOutcome:
+    return _ok("consultar_base_de_conhecimento", trechos=list(trechos))
+
+
+TRECHO = {"fonte": "cobranca#multa", "titulo": "Multa", "texto": "Multa de 2%."}
+
+
+def test_base_sem_trechos_nao_deixa_terminar_como_resolvido() -> None:
+    opcoes = options_for_step("Vocês fazem dedetização?", [_base()])
+
+    assert opcoes.outcomes == {"aguardando_informacao", "bloqueado"}
+    assert opcoes.actions == {"finalizar", "encaminhar_solicitacao"}
+
+
+def test_base_com_trechos_e_evidencia() -> None:
+    opcoes = options_for_step("Qual a multa?", [_base(TRECHO)])
+
+    assert "resolvido" in opcoes.outcomes
+
+
+def test_uma_consulta_anterior_nao_salva_a_base_vazia() -> None:
+    # O cadastro do cliente não responde sobre dedetização: o que vale é o último passo.
+    historico = [_ok("consultar_cliente", situacao="ativo"), _base()]
+
+    assert "resolvido" not in options_for_step("Vocês fazem dedetização?", historico).outcomes
 
 
 @pytest.mark.parametrize(

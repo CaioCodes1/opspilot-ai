@@ -12,6 +12,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import partial
 from typing import Any
 
 from pydantic import ValidationError
@@ -29,6 +30,7 @@ from app.domain.enums import (
     StepKind,
     StepStatus,
 )
+from app.knowledge.search import embed_query
 from app.llm.port import LLMError, LLMProvider, LLMRequestTooLarge, Message
 from app.llm.structured import DEFAULT_MAX_ATTEMPTS, complete_with_retries
 from app.policy.verdict import DenyReason
@@ -281,8 +283,20 @@ class _Run:
 
         started = self.clock()
         # Sem `known_codes`: hoje, nenhum resultado traz código de chamado ou fatura que o cliente
-        # já não tenha citado. E o texto da base da etapa 8 não pode virar procedência.
-        outcome = run_tool(self.engine, self.context, proposal)
+        # já não tenha citado. E o texto da base não pode virar procedência.
+        embed = partial(embed_query, self.provider, max_attempts=self.limits.max_llm_attempts)
+        try:
+            outcome = run_tool(self.engine, self.context, proposal, embed=embed)
+        except LLMError as error:
+            # Sem o vetor não há busca, e "não achei" seria mentira: o modelo está fora do ar.
+            self.log.record(
+                StepKind.TOOL_CALL,
+                StepStatus.ERROR,
+                tool=known,
+                error_code=error.code,
+                duration_ms=round((self.clock() - started) * 1000),
+            )
+            return self.fail(error.code)
         self._record_tool(proposal, outcome, round((self.clock() - started) * 1000))
         self.history.append(outcome)
         if outcome.status is StepStatus.DENIED:

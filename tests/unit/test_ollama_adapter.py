@@ -11,6 +11,7 @@ from app.llm.ollama import OllamaProvider
 from app.llm.port import (
     LLMInvalidResponse,
     LLMRejected,
+    LLMRequestTooLarge,
     LLMTimeout,
     LLMUnavailable,
     Message,
@@ -99,10 +100,134 @@ def test_o_aquecimento_tem_prazo_maior_que_as_chamadas() -> None:
     provedor.warm_up()
     _completar(provedor)
 
-    aquecer, chamar = (pedido.extensions["timeout"] for pedido in pedidos)
-    assert aquecer["read"] == 300.0
+    aquecer, aquecer_busca, chamar = (pedido.extensions["timeout"] for pedido in pedidos)
+    assert aquecer["read"] == aquecer_busca["read"] == 300.0
     assert chamar["read"] == 10.0
     assert aquecer["connect"] == chamar["connect"] == 2.0
+
+
+def test_o_aquecimento_carrega_os_dois_modelos_com_as_opcoes_das_chamadas() -> None:
+    # Com opções diferentes, a primeira chamada de verdade recarregaria o modelo do disco.
+    pedidos: list[httpx2.Request] = []
+    provedor = _provedor(httpx2.Response(200, json=_embeddings(1)), pedidos)
+
+    provedor.warm_up()
+    provedor.embed(["texto"])
+
+    assert [pedido.url.path for pedido in pedidos] == ["/api/chat", "/api/embed", "/api/embed"]
+    aquecer, chamar = json.loads(pedidos[1].content), json.loads(pedidos[2].content)
+    assert aquecer["options"] == chamar["options"]
+    assert aquecer["model"] == chamar["model"]
+
+
+def _embeddings(quantidade: int, tamanho: int = 1024) -> dict[str, Any]:
+    return {"embeddings": [[0.5] * tamanho for _ in range(quantidade)], "model": "bge-m3"}
+
+
+def test_o_pedido_de_embeddings_vai_para_a_cpu_e_nao_deixa_cortar() -> None:
+    pedidos: list[httpx2.Request] = []
+
+    _provedor(httpx2.Response(200, json=_embeddings(2)), pedidos).embed(["um", "dois"])
+
+    assert pedidos[0].url.path == "/api/embed"
+    assert json.loads(pedidos[0].content) == {
+        "model": "bge-m3",
+        "keep_alive": "2h",
+        "input": ["um", "dois"],
+        "truncate": False,
+        "options": {"num_gpu": 0, "num_ctx": 4096},
+    }
+
+
+def test_embeddings_devolvem_um_vetor_por_texto_e_o_modelo() -> None:
+    resposta = _provedor(httpx2.Response(200, json=_embeddings(2))).embed(["um", "dois"])
+
+    assert len(resposta.vectors) == 2
+    assert resposta.vectors[0] == (0.5,) * 1024
+    assert resposta.model == "bge-m3"
+
+
+@pytest.mark.parametrize(
+    "corpo",
+    [
+        {},
+        {"embeddings": "x"},
+        {"embeddings": []},
+        {"embeddings": [[0.5] * 1024, [0.5] * 1024]},
+        {"embeddings": [[0.5] * 1023]},
+        {"embeddings": ["x"]},
+        {"embeddings": [["x"] * 1024]},
+        {"embeddings": [[True] * 1024]},
+        {"embeddings": [[None] * 1024]},
+    ],
+    ids=[
+        "sem_campo",
+        "nao_e_lista",
+        "vazio",
+        "vetores_a_mais",
+        "tamanho_errado",
+        "vetor_nao_e_lista",
+        "texto",
+        "booleano",
+        "nulo",
+    ],
+)
+def test_resposta_estranha_de_embeddings_e_invalida(corpo: dict[str, Any]) -> None:
+    with pytest.raises(LLMInvalidResponse):
+        _provedor(httpx2.Response(200, json=corpo)).embed(["um"])
+
+
+def test_nan_nos_embeddings_e_invalido() -> None:
+    # O `json` do Python aceita NaN, e o pgvector recusaria no meio da transação.
+    corpo = '{"embeddings": [[' + ",".join(["NaN"] * 1024) + "]]}"
+
+    with pytest.raises(LLMInvalidResponse):
+        _provedor(httpx2.Response(200, text=corpo)).embed(["um"])
+
+
+@pytest.mark.parametrize(
+    ("textos", "erro"),
+    [
+        ([], LLMRejected),
+        ([""], LLMRejected),
+        (["ok", ""], LLMRejected),
+        (["\ud800"], LLMRejected),
+        (["x" * 4081], LLMRequestTooLarge),
+    ],
+    ids=["nenhum", "vazio", "um_vazio", "bytes_invalidos", "grande_demais"],
+)
+def test_embeddings_recusam_antes_de_chamar_o_ollama(
+    textos: list[str], erro: type[Exception]
+) -> None:
+    pedidos: list[httpx2.Request] = []
+
+    with pytest.raises(erro):
+        _provedor(httpx2.Response(200, json=_embeddings(1)), pedidos).embed(textos)
+
+    assert pedidos == []
+
+
+def test_o_maior_texto_aceito_chega_ao_ollama() -> None:
+    assert (
+        len(_provedor(httpx2.Response(200, json=_embeddings(1))).embed(["x" * 4080]).vectors) == 1
+    )
+
+
+@pytest.mark.parametrize(
+    ("resposta", "erro"),
+    [
+        (httpx2.Response(404, json={"error": "model not found"}), LLMRejected),
+        (httpx2.Response(500, json={"error": "out of memory"}), LLMUnavailable),
+        (httpx2.ConnectError("recusou"), LLMUnavailable),
+        (httpx2.ReadTimeout("lento"), LLMTimeout),
+    ],
+    ids=["nao_instalado", "sem_memoria", "fora_do_ar", "lento"],
+)
+def test_falhas_nos_embeddings_viram_o_erro_da_porta(
+    resposta: httpx2.Response | Exception, erro: type[Exception]
+) -> None:
+    with pytest.raises(erro):
+        _provedor(resposta).embed(["um"])
 
 
 def test_tokens_vem_dos_contadores_do_ollama() -> None:
@@ -284,6 +409,7 @@ def test_from_settings_usa_a_configuracao() -> None:
 
     with OllamaProvider.from_settings(settings) as provedor:
         assert provedor._model == "outro"
+        assert provedor._embedding_model == settings.ollama_embedding_model
         assert provedor._keep_alive == "5m"
         assert provedor._context_tokens == 2048
         assert provedor._connect_timeout_s == 1
