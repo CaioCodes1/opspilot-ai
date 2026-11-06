@@ -34,6 +34,14 @@ def codes_in(text: str) -> frozenset[str]:
     return frozenset(code.upper() for code in _CODE.findall(text))
 
 
+def operations_requested(message: str) -> frozenset[str]:
+    return frozenset(
+        operation
+        for operation, pattern in _REQUESTED_BY_CUSTOMER.items()
+        if pattern.search(message)
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class Situation:
     """Os fatos da decisão. Quem preenche é o backend, a cada passo."""

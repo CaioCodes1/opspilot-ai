@@ -86,8 +86,9 @@ cada token cobre pelo menos um byte. Nos dados acima, a razão real foi de 3,3 b
 guarda é conservadora. Uma mensagem de 4.000 caracteres em português passa. Uma de 4.000 emojis (16 KB)
 é recusada, embora talvez coubesse: o caso vai para um humano, em vez de arriscar um corte.
 
-**A etapa 7 precisa olhar isto:** o histórico do agente cresce a cada passo. Se a guarda em bytes recusar
-execuções que caberiam, o certo é resumir o histórico, não afrouxar a guarda.
+**No laço:** o histórico cresce a cada passo. Quando a guarda recusa, o caso vai para um humano
+(`contexto_esgotado`). Se isso recusar execuções que caberiam, o certo é resumir o histórico, não afrouxar
+a guarda.
 
 ## A classificação
 
@@ -104,7 +105,7 @@ estrago é o backend.
 **O prompt não tem segredo** (invariante 7), e `PROMPT_VERSION` vai para `agent_runs.prompt_version`.
 
 **A função não toca no banco.** Nada de transação aberta durante a chamada ao modelo (invariante 4). Quem
-grava `requests.category` e `requests.urgency` é o laço, na etapa 7.
+grava `requests.category` e `requests.urgency` é o laço ([docs/agente.md](agente.md)).
 
 ### A urgência é uma regra
 
@@ -192,11 +193,8 @@ conjunto de desenvolvimento, ele ainda deixou passar uma alta real (água descen
   no conjunto de teste dela.
 - **A regra de urgência foi escrita sabendo que tipo de caso viria**, pelo mesmo autor. Os 7/7 em alta são
   animadores, mas 7 casos são poucos, e nenhum tenta enganar a regra com sinônimos.
-- **Nem o laço, nem a gravação.** Classificação ainda não grava nada, e nada a chama em produção antes da
-  etapa 7.
 - **Queda real no meio da execução.** O contrato cobre porta fechada, prazo curto e resposta cortada em
   modelo real. Derrubar o Ollama de verdade durante uma chamada é da etapa 12.
-- **Aquecimento no worker.** `warm_up` funciona, mas quem o chama ao subir é o worker da etapa 7.
 - **`host.docker.internal`.** O adaptador só rodou fora de contêiner.
 
 ## Como verificar

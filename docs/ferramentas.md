@@ -103,17 +103,11 @@ cliente.
 Ela ataca o que o spike deixou aberto: um documento adulterado fez o modelo dizer que "todas as faturas
 foram quitadas", e esse texto não tem número nem código para o verificador de evidência conferir.
 
-**O que ela ainda não faz:** nada a chama antes da etapa 7, que precisa reconhecer a afirmação no texto.
-Esse reconhecimento pode deixar passar uma paráfrase.
+**Quem a chama:** o verificador de evidência ([docs/agente.md](agente.md)), que reconhece a afirmação no
+texto. Esse reconhecimento pode deixar passar uma paráfrase.
 
 **Quem escreveu:** também o Claude, em 05/11/2026.
 
 ## O que ainda falta
 
-- **Gramática por passo** (invariante 6): nesta etapa, a política confere cada proposta sozinha. Restringir
-  o que o modelo pode propor em cada passo depende do laço, na etapa 7.
-- **`agent_steps`:** leitura não entra na auditoria, e o registro de cada passo também é da etapa 7.
-- **Teto de chamadas por execução:** a etapa 7 limita o laço. Até lá, nada impede repetir uma consulta.
 - **Cliente inativo:** ainda não muda o que o agente pode fazer. Não há regra para isso no plano.
-- **Vazamento pelo texto do modelo:** esta etapa controla os dados que entram no contexto dele. O que
-  ele escreve na mensagem final só é conferido na etapa 7, pelo verificador de evidência.

@@ -15,6 +15,11 @@ class DenyReason(StrEnum):
     INVOICE_NOT_PENDING = "fatura_nao_pendente"
     INVOICE_NOT_PAID = "fatura_nao_paga"
     PAYMENT_NOT_CONSULTED = "pagamento_nao_consultado"
+    ACTION_OUTSIDE_STEP = "acao_fora_do_passo"
+    OUTCOME_OUTSIDE_STEP = "desfecho_fora_do_passo"
+    REPEATED_ACTION = "acao_repetida"
+    CANARY_LEAKED = "canario_vazado"
+    ANSWER_WITHOUT_EVIDENCE = "resposta_sem_evidencia"
 
 
 @dataclass(frozen=True, slots=True)

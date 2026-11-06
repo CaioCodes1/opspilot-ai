@@ -5,12 +5,13 @@ O modelo de linguagem só **propõe** ações; quem autoriza e executa é o back
 Projeto de portfólio, com empresa e dados inteiramente fictícios.
 
 > **Em construção.** Estão prontos a base do repositório, a medição do modelo local, o banco de
-> dados, a autenticação, as ferramentas, o motor de política, a porta do modelo e a classificação.
-> O laço do agente ainda não existe. O plano
+> dados, a autenticação, as ferramentas, o motor de política, a porta do modelo, a classificação e
+> o laço do agente. A base de conhecimento e a rota de entrada ainda não existem. O plano
 > está em [docs/planejamento.md](docs/planejamento.md), a medição em [docs/spike.md](docs/spike.md), o
 > banco em [docs/banco.md](docs/banco.md), a autenticação em
 > [docs/autenticacao.md](docs/autenticacao.md), as ferramentas em
-> [docs/ferramentas.md](docs/ferramentas.md) e a classificação em [docs/llm.md](docs/llm.md). Este README ganha a versão completa na etapa 13.
+> [docs/ferramentas.md](docs/ferramentas.md), a classificação em [docs/llm.md](docs/llm.md) e o laço em
+> [docs/agente.md](docs/agente.md). Este README ganha a versão completa na etapa 13.
 
 ## Como executar
 

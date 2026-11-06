@@ -1,13 +1,14 @@
 """Modelo roteirizado, sem rede, para os testes e o CI.
 
-O roteiro diz o que cada chamada devolve: um objeto, um texto cru (para simular resposta inválida)
-ou uma exceção da porta (indisponível, tempo esgotado). Como o texto passa pelo mesmo
+O roteiro diz o que cada chamada devolve: um objeto, um texto cru (para simular resposta inválida),
+uma exceção da porta (indisponível, tempo esgotado) ou uma função, para responder com o que só
+existe durante a execução, como o código de um chamado recém-criado. Como o texto passa pelo mesmo
 `parse_json_object` e o pedido pelo mesmo `check_request` do Ollama, o Fake não é mais gentil que o
 provedor real: é o que permite usar o mesmo conjunto de testes de contrato nos dois.
 """
 
 import json
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -19,7 +20,9 @@ from app.llm.port import (
     parse_json_object,
 )
 
-ScriptStep = Mapping[str, Any] | str | LLMError
+ScriptStep = (
+    Mapping[str, Any] | str | LLMError | Callable[[Sequence[Message]], Mapping[str, Any] | str]
+)
 
 
 class FakeScriptExhausted(Exception):
@@ -66,6 +69,8 @@ class FakeLLM:
             raise FakeScriptExhausted("o roteiro do FakeLLM acabou") from None
         if isinstance(step, LLMError):
             raise step
+        if callable(step):
+            step = step(messages)
         text = step if isinstance(step, str) else json.dumps(step, ensure_ascii=False)
         return StructuredReply(
             data=parse_json_object(text),

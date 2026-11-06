@@ -73,6 +73,14 @@ def _refuse(
     )
 
 
+def refuse_proposal(
+    engine: Engine, context: RunContext, entity: str | None, reason: DenyReason
+) -> ToolOutcome:
+    """Recusa decidida pelo laço, antes de chegar à ferramenta. A trilha é a mesma do motor."""
+    with engine.begin() as connection:
+        return _refuse(connection, context, entity, deny(reason))
+
+
 def _validated(raw: object) -> tuple[Any, str | None, Verdict | None]:
     name = raw.get("acao") if isinstance(raw, dict) else None
     if not isinstance(name, str) or name not in CATALOG:

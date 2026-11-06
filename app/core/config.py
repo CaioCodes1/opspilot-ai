@@ -82,6 +82,14 @@ class LLMSettings(_OpsPilotSettings):
         return value
 
 
+class WorkerSettings(LLMSettings):
+    """O que o worker precisa: o banco e o modelo. Sem o segredo do JWT, que ele não usa."""
+
+    database_url: SecretStr
+
+    _valida_url = field_validator("database_url")(_require_psycopg)
+
+
 class MigrationSettings(_OpsPilotSettings):
     """Configuração de quem altera o esquema. A API nunca recebe estas credenciais."""
 

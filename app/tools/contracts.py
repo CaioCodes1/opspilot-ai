@@ -17,6 +17,7 @@ from app.domain.enums import (
     InvoiceStatus,
     RequestCategory,
     RequestStatus,
+    RunOutcome,
     TicketStatus,
     Urgency,
 )
@@ -27,6 +28,9 @@ DecisionLabel = Literal["responder_cliente", "encaminhar", "pedir_informacao", "
 # Sem `resolvido` nem `fechado`: encerrar um chamado é de uma pessoa. Uma mensagem manipulada
 # não pode esconder um defeito marcando o chamado como resolvido.
 AgentTicketStatusLabel = Literal["em_andamento", "aguardando_cliente"]
+OutcomeLabel = Literal[
+    "resolvido", "aguardando_informacao", "encaminhado", "aguardando_aprovacao", "bloqueado"
+]
 
 DEPARTMENTS: dict[str, DepartmentCode] = {
     "financeiro": DepartmentCode.FINANCIAL,
@@ -67,6 +71,13 @@ REQUEST_STATUS_LABELS = {
     RequestStatus.BLOCKED: "bloqueada",
     RequestStatus.FAILED: "falhou",
 }
+OUTCOMES: dict[str, RunOutcome] = {
+    "resolvido": RunOutcome.RESOLVED,
+    "aguardando_informacao": RunOutcome.AWAITING_INFO,
+    "encaminhado": RunOutcome.ESCALATED,
+    "aguardando_aprovacao": RunOutcome.AWAITING_APPROVAL,
+    "bloqueado": RunOutcome.BLOCKED,
+}
 URGENCY_LABELS = {Urgency.LOW: "baixa", Urgency.MEDIUM: "media", Urgency.HIGH: "alta"}
 CATEGORY_LABELS = {
     RequestCategory.FINANCIAL: "financeiro",
@@ -94,6 +105,7 @@ InvoiceCode = Annotated[
 ]
 Subject = Annotated[str, Field(min_length=1, max_length=200), AfterValidator(_has_content)]
 Reason = Annotated[str, Field(min_length=1, max_length=500), AfterValidator(_has_content)]
+Answer = Annotated[str, Field(min_length=1, max_length=800), AfterValidator(_has_content)]
 
 
 class ConsultarCliente(SafeInput):
@@ -144,6 +156,15 @@ class SolicitarAprovacaoHumana(SafeInput):
     operacao: OperationLabel
     fatura: InvoiceCode
     motivo: Reason
+
+
+class Finalizar(SafeInput):
+    """Encerra a execução. Não está no catálogo porque não é uma ferramenta: quem a trata é o laço,
+    que confere o desfecho e passa a mensagem pelo verificador de evidência."""
+
+    acao: Literal["finalizar"]
+    desfecho: OutcomeLabel
+    mensagem: Answer
 
 
 class ToolOutput(BaseModel):

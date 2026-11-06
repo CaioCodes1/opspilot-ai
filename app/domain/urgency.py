@@ -15,9 +15,9 @@ nada: ela só ordena o trabalho das pessoas.
 """
 
 import re
-import unicodedata
 
 from app.domain.enums import Urgency
+from app.domain.text import normalize_text
 
 _PEOPLE = r"(gente|pessoas?|alguem|criancas?|morador(a|es)?|idos[oa]s?|funcionari[oa]s?)"
 _TRAPPED = r"(pres[oa]s?|trancad[oa]s?|dentro)"
@@ -65,17 +65,8 @@ _PROBLEM = re.compile(
 )
 
 
-def _normalize(message: str) -> str:
-    without_accents = "".join(
-        character
-        for character in unicodedata.normalize("NFKD", message)
-        if not unicodedata.combining(character)
-    )
-    return " ".join(without_accents.casefold().split())
-
-
 def assess_urgency(message: str) -> Urgency:
-    text = _normalize(message)
+    text = normalize_text(message)
     if _HIGH.search(text):
         return Urgency.HIGH
     # A interrogação é obrigatória: "Vocês lançaram juros errados." começa como pergunta e não é.
