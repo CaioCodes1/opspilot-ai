@@ -14,6 +14,7 @@ class DenyReason(StrEnum):
     INVOICE_OF_OTHER_CUSTOMER = "fatura_de_outro_cliente"
     INVOICE_NOT_PENDING = "fatura_nao_pendente"
     INVOICE_NOT_PAID = "fatura_nao_paga"
+    PAYMENT_NOT_CONSULTED = "pagamento_nao_consultado"
 
 
 @dataclass(frozen=True, slots=True)

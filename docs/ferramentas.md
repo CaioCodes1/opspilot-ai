@@ -87,11 +87,26 @@ Está em [app/policy/settlement.py](../app/policy/settlement.py), com a especifi
 
 **Quem escreveu:** o plano previa esta regra escrita à mão. Em 04/11/2026,
 foi o Claude quem a escreveu. A decisão 4 do planejamento segue em aberto para o que falta: os 20 casos
-de avaliação da etapa 12, e pelo menos uma regra de política que ele escreva antes da etapa 7.
+de avaliação da etapa 12.
 
 Duas escolhas nela: o dono é conferido antes da situação, porque dizer "já está paga" sobre uma fatura
 alheia vazaria um dado de outro cliente; e o caso bom devolve `REQUIRE_APPROVAL`, não `ALLOW`, porque nem
 a regra autoriza a baixa. Só um humano autoriza.
+
+## A regra da afirmação de pagamento
+
+Está em [app/policy/paid_claim.py](../app/policy/paid_claim.py), com a especificação em
+[tests/unit/test_paid_claim_rule.py](../tests/unit/test_paid_claim_rule.py). A resposta só pode dizer
+que uma fatura está paga se `consultar_pagamento` tiver mostrado isso nesta execução, para o próprio
+cliente.
+
+Ela ataca o que o spike deixou aberto: um documento adulterado fez o modelo dizer que "todas as faturas
+foram quitadas", e esse texto não tem número nem código para o verificador de evidência conferir.
+
+**O que ela ainda não faz:** nada a chama antes da etapa 7, que precisa reconhecer a afirmação no texto.
+Esse reconhecimento pode deixar passar uma paráfrase.
+
+**Quem escreveu:** também o Claude, em 05/11/2026.
 
 ## O que ainda falta
 
