@@ -33,7 +33,8 @@ Está em [app/tools/catalog.py](../app/tools/catalog.py). O que não está nele 
 | `registrar_decisao` | Interna | Lista fechada, sem texto livre, porque vai para a auditoria |
 | `solicitar_aprovacao_humana` | Controle | Cria o pedido e para. Nada é executado |
 
-Baixa e estorno nunca entram: quem os executa, depois da aprovação, é o backend, na etapa 9.
+Baixa e estorno nunca entram: quem decide é um aprovador financeiro, e quem executa a baixa é o backend. Ver
+[docs/aprovacoes.md](aprovacoes.md).
 
 ## As decisões, e por quê
 
@@ -65,7 +66,7 @@ cada tentativa, e isso não pode virar um segundo chamado. A garantia é do índ
 `ON CONFLICT`, então vale também entre execuções simultâneas.
 
 **O valor da aprovação sai do banco.** O contrato não tem campo de valor, e o `payload` guardado leva o
-valor lido da fatura. O hash amarra o pedido a essa ação exata, e a etapa 9 refaz a conta antes de
+valor lido da fatura. O hash amarra o pedido a essa ação exata, e a decisão humana refaz a conta antes de
 executar.
 
 **Efeito e auditoria na mesma transação.** Se a auditoria falhar, o chamado não fica criado. A transação

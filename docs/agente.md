@@ -186,8 +186,8 @@ essa causa. A avaliação da etapa 12 precisa repetir os casos.
   amarrar a chave de serviço a um cliente (invariante 2).
 - **O worker não está no `compose.yaml`.** Roda com `python -m app.agent.worker`. A memória da pilha completa só será
   medida nas etapas 10 e 11, e `main()` não tem teste automático.
-- **Cenário C e F só em parte.** O pedido de aprovação termina em `awaiting_approval` e nada executa, mas a decisão
-  humana é da etapa 9. O modelo fora do ar é simulado: a queda de verdade é da etapa 12.
+- **Cenário F só em parte.** O modelo fora do ar é simulado: a queda de verdade é da etapa 12. O cenário C fecha na
+  etapa 9, com a decisão humana e a execução ([docs/aprovacoes.md](aprovacoes.md)).
 - **Procedência de código:** o laço só aceita código citado pelo cliente. `run_tool` aceita códigos de
   resultados anteriores, mas nenhum resultado hoje traz um novo. Se uma ferramenta passar a trazer, o laço precisa
   dessa ligação. O texto da base não conta como procedência.

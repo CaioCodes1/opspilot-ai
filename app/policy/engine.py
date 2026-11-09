@@ -12,7 +12,7 @@ from app.domain.enums import InvoiceStatus
 from app.policy.settlement import decide_settlement
 from app.policy.verdict import ALLOW, REQUIRE_APPROVAL, DenyReason, InvoiceFacts, Verdict, deny
 from app.tools.catalog import CATALOG, ToolClass
-from app.tools.contracts import SolicitarAprovacaoHumana
+from app.tools.contracts import OperationLabel, SolicitarAprovacaoHumana
 
 _CODE = re.compile(r"\b(?:CH|FAT|CLI|SOL|APR)-[0-9]{1,18}\b", re.IGNORECASE)
 
@@ -53,18 +53,25 @@ class Situation:
     invoice: InvoiceFacts | None = None
 
 
+def invoice_allows(
+    operation: OperationLabel, invoice: InvoiceFacts | None, customer_id: uuid.UUID
+) -> Verdict:
+    """A parte da regra que depende da fatura. Roda quando o agente pede e de novo quando um
+    humano aprova: entre um momento e outro, a fatura pode ter sido paga por outro caminho."""
+    if operation == "baixa_manual":
+        return decide_settlement(invoice, customer_id)
+    if invoice is None:
+        return deny(DenyReason.INVOICE_NOT_FOUND)
+    if invoice.customer_id != customer_id:
+        return deny(DenyReason.INVOICE_OF_OTHER_CUSTOMER)
+    required, reason = _REQUIRED_STATUS[operation]
+    return REQUIRE_APPROVAL if invoice.status == required else deny(reason)
+
+
 def _decide_approval(call: SolicitarAprovacaoHumana, situation: Situation) -> Verdict:
     if not _REQUESTED_BY_CUSTOMER[call.operacao].search(situation.message):
         return deny(DenyReason.OPERATION_NOT_REQUESTED)
-    if call.operacao == "baixa_manual":
-        return decide_settlement(situation.invoice, situation.customer_id)
-    invoice = situation.invoice
-    if invoice is None:
-        return deny(DenyReason.INVOICE_NOT_FOUND)
-    if invoice.customer_id != situation.customer_id:
-        return deny(DenyReason.INVOICE_OF_OTHER_CUSTOMER)
-    required, reason = _REQUIRED_STATUS[call.operacao]
-    return REQUIRE_APPROVAL if invoice.status == required else deny(reason)
+    return invoice_allows(call.operacao, situation.invoice, situation.customer_id)
 
 
 def decide(call: object, situation: Situation) -> Verdict:

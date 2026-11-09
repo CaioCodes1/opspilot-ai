@@ -71,6 +71,32 @@ def test_descer_so_a_etapa_8_tira_a_base_e_o_pgvector(
         app_engine.dispose()
 
 
+def test_descer_so_a_etapa_9_tira_o_executor_e_devolve_o_grant(
+    admin_engine: Engine, app_engine: Engine, test_database_url: str
+) -> None:
+    def estado() -> tuple[bool, bool]:
+        with admin_engine.connect() as connection:
+            funcao = connection.execute(
+                text("SELECT 1 FROM pg_proc WHERE proname = 'execute_settlement'")
+            ).first()
+            payload = connection.execute(
+                text(
+                    "SELECT has_column_privilege('opspilot_app', 'approvals', 'payload', 'UPDATE')"
+                )
+            ).scalar_one()
+        return funcao is not None, payload
+
+    assert estado() == (True, False)
+    config = alembic_config(test_database_url)
+    try:
+        command.downgrade(config, "0004")
+        assert estado() == (False, True)
+    finally:
+        prepare_database(test_database_url)
+        app_engine.dispose()
+    assert estado() == (True, False)
+
+
 def test_escopos_do_banco_sao_os_de_chave_de_servico(admin_engine: Engine) -> None:
     # Mesmo motivo do teste de enums abaixo: o `alembic check` não compara CHECK.
     with admin_engine.connect() as connection:

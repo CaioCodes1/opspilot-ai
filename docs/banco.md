@@ -29,14 +29,14 @@ erDiagram
 | `tickets` | Chamados | `dedupe_key` impede abrir o mesmo chamado duas vezes |
 | `agent_runs` | Execuções do agente, e também a fila | Uma execução ativa por solicitação |
 | `agent_steps` | Cada passo do agente | Somente inclusão |
-| `approvals` | Pedidos de aprovação humana | Amarrados à ação exata por um hash |
+| `approvals` | Pedidos de aprovação humana | Amarrados à ação exata por um hash. A API só altera as colunas da decisão |
 | `action_history` | Trilha de auditoria | Somente inclusão |
 | `users` | Funcionários | Só o hash da senha. A API apenas lê; desativar, nunca apagar |
 | `api_keys` | Chaves de serviço do n8n | Só o hash da chave. A API altera apenas `revoked_at` |
 | `knowledge_chunks` | Trechos da base de conhecimento, com o vetor | A API só lê. Única tabela que é apagada e refeita: a origem são os arquivos versionados. Ver [docs/conhecimento.md](conhecimento.md) |
 
-A autenticação está explicada em [autenticacao.md](autenticacao.md). A base de conhecimento entra
-na etapa 8 e os ajustes financeiros na 9.
+A autenticação está explicada em [autenticacao.md](autenticacao.md), a base de conhecimento em
+[conhecimento.md](conhecimento.md) e a decisão sobre as aprovações em [aprovacoes.md](aprovacoes.md).
 
 ## As decisões, e por quê
 
@@ -44,7 +44,8 @@ na etapa 8 e os ajustes financeiros na 9.
 essa credencial. A API e o worker usam `opspilot_app`, sem superusuário, sem `DELETE` em nenhuma
 tabela e só com leitura em clientes e faturas. Assim, um defeito na aplicação não consegue apagar
 dados nem alterar um valor financeiro, seja qual for o comando que ela envie. Superusuário
-ignoraria tudo isso.
+ignoraria tudo isso. A única alteração de fatura é a baixa aprovada, e ela passa pela função
+`execute_settlement`, que confere a aprovação antes ([aprovacoes.md](aprovacoes.md)).
 
 **A senha não fica na migração.** A migração, versionada no Git, cria o papel sem login. O
 `app.db.migrate` ativa o papel depois, com a senha vinda do ambiente.

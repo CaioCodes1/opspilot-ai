@@ -121,6 +121,23 @@ def test_aplicacao_nao_altera_uma_chave_existente(app_conn: Connection, comando:
     _refused(app_conn, comando)
 
 
+@pytest.mark.parametrize(
+    "comando",
+    [
+        "UPDATE approvals SET payload = '{}'::jsonb",
+        "UPDATE approvals SET payload_hash = 'x'",
+        "UPDATE approvals SET invoice_id = NULL",
+        "UPDATE approvals SET action = 'refund'",
+        "UPDATE approvals SET expires_at = now() + interval '1 year'",
+        "UPDATE approvals SET executed_at = now()",
+        "DELETE FROM approvals",
+    ],
+)
+def test_aplicacao_nao_reescreve_um_pedido_de_aprovacao(app_conn: Connection, comando: str) -> None:
+    # Só as colunas da decisão. Sem isso, um defeito apontaria um pedido para outra fatura.
+    _refused(app_conn, comando)
+
+
 def test_aplicacao_faz_o_que_precisa_com_usuarios_e_chaves(app_conn: Connection) -> None:
     assert app_conn.execute(text("SELECT count(*) FROM users")).scalar_one() >= 1
     codigo = app_conn.execute(

@@ -157,6 +157,10 @@ APPROVAL = (
 )
 
 
+# Os UPDATE abaixo filtram pelo pedido criado no teste: o banco já tem pedidos decididos e
+# executados por outros testes, e um UPDATE sem filtro esbarraria neles.
+
+
 def test_mesma_acao_nao_fica_pendente_duas_vezes(app_conn: Connection) -> None:
     valores = _approval_values(app_conn)
     app_conn.execute(text(APPROVAL), valores)
@@ -166,7 +170,12 @@ def test_mesma_acao_nao_fica_pendente_duas_vezes(app_conn: Connection) -> None:
 def test_aprovacao_decidida_precisa_de_data(app_conn: Connection) -> None:
     valores = _approval_values(app_conn)
     app_conn.execute(text(APPROVAL), valores)
-    _violates(app_conn, "ck_approvals_decided_has_date", "UPDATE approvals SET status = 'approved'")
+    _violates(
+        app_conn,
+        "ck_approvals_decided_has_date",
+        "UPDATE approvals SET status = 'approved' WHERE request_id = :p",
+        **valores,
+    )
 
 
 def test_aprovacao_executada_precisa_de_data_de_execucao(app_conn: Connection) -> None:
@@ -175,7 +184,8 @@ def test_aprovacao_executada_precisa_de_data_de_execucao(app_conn: Connection) -
     _violates(
         app_conn,
         "ck_approvals_executed_date",
-        "UPDATE approvals SET status = 'executed', decided_at = now()",
+        "UPDATE approvals SET status = 'executed', decided_at = now() WHERE request_id = :p",
+        **valores,
     )
 
 
@@ -186,8 +196,9 @@ def test_decisao_humana_precisa_de_autor(app_conn: Connection, estado: str) -> N
     _violates(
         app_conn,
         "ck_approvals_human_decision_has_author",
-        "UPDATE approvals SET status = :s, decided_at = now()",
+        "UPDATE approvals SET status = :s, decided_at = now() WHERE request_id = :p",
         s=estado,
+        **valores,
     )
 
 
@@ -196,7 +207,11 @@ def test_expirar_nao_precisa_de_autor(app_conn: Connection) -> None:
     valores = _approval_values(app_conn)
     app_conn.execute(text(APPROVAL), valores)
     assert app_conn.execute(
-        text("UPDATE approvals SET status = 'expired', decided_at = now() RETURNING id")
+        text(
+            "UPDATE approvals SET status = 'expired', decided_at = now() WHERE request_id = :p "
+            "RETURNING id"
+        ),
+        valores,
     ).first()
 
 
@@ -205,16 +220,17 @@ def test_decisao_com_autor_real_e_aceita_e_autor_falso_nao(app_conn: Connection)
     app_conn.execute(text(APPROVAL), valores)
     decisao = (
         "UPDATE approvals SET status = 'approved', decided_at = now(), decided_by_id = :u "
-        "RETURNING id"
+        "WHERE request_id = :p RETURNING id"
     )
     _violates(
         app_conn,
         "fk_approvals_decided_by_id_users",
         decisao,
         u=uuid.UUID("00000000-0000-7000-8000-000000000000"),
+        **valores,
     )
     autor = app_conn.execute(text("SELECT id FROM users WHERE number = 9002")).scalar_one()
-    assert app_conn.execute(text(decisao), {"u": autor}).first()
+    assert app_conn.execute(text(decisao), {"u": autor, **valores}).first()
 
 
 USUARIO = "INSERT INTO users (email, name, password_hash, role) VALUES (:e, 'Teste', 'hash', :r)"
@@ -266,8 +282,9 @@ def test_usuario_com_decisao_registrada_nao_pode_ser_apagado(admin_conn: Connect
     admin_conn.execute(
         text(
             "UPDATE approvals SET status = 'approved', decided_at = now(), decided_by_id = "
-            "(SELECT id FROM users WHERE number = 9002)"
-        )
+            "(SELECT id FROM users WHERE number = 9002) WHERE request_id = :p"
+        ),
+        valores,
     )
     _violates(
         admin_conn, "fk_approvals_decided_by_id_users", "DELETE FROM users WHERE number = 9002"

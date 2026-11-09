@@ -39,7 +39,7 @@ DEPARTMENTS: dict[str, DepartmentCode] = {
     "administrativo": DepartmentCode.ADMINISTRATIVE,
 }
 DEPARTMENT_LABELS = {code: label for label, code in DEPARTMENTS.items()}
-OPERATIONS: dict[str, ApprovalAction] = {
+OPERATIONS: dict[OperationLabel, ApprovalAction] = {
     "baixa_manual": ApprovalAction.MANUAL_SETTLEMENT,
     "estorno": ApprovalAction.REFUND,
     "ajuste_de_valor": ApprovalAction.AMOUNT_ADJUSTMENT,

@@ -6,13 +6,13 @@ catálogo do agente, e `solicitar_aprovacao_humana` só cria o pedido.
 """
 
 import hashlib
-import json
 from datetime import timedelta
 
 from sqlalchemy import Connection, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.db.models import Approval, Customer, Department, Invoice, ServiceRequest, Ticket
+from app.domain.approval import approval_payload, payload_hash
 from app.domain.enums import ApprovalStatus, AuditAction, RequestStatus, TicketStatus
 from app.domain.urgency import assess_urgency
 from app.services.audit import record_action
@@ -228,15 +228,11 @@ def registrar_decisao(
     return DecisaoRegistradaOut(decisao=call.decisao)
 
 
-def _payload_hash(payload: dict[str, str]) -> str:
-    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(canonical.encode()).hexdigest()
-
-
 def solicitar_aprovacao_humana(
     connection: Connection, context: RunContext, call: SolicitarAprovacaoHumana
 ) -> AprovacaoSolicitadaOut | ToolErrorOut:
-    """Cria o pedido e para. Quem executa, depois de um humano aprovar, é o backend (etapa 9)."""
+    """Cria o pedido e para. Quem executa, depois de um humano aprovar, é o backend
+    (`app/services/approvals.py`)."""
     invoice = connection.execute(
         select(Invoice.id, Invoice.code, Invoice.amount, Customer.code.label("customer"))
         .join(Customer, Customer.id == Invoice.customer_id)
@@ -246,14 +242,11 @@ def solicitar_aprovacao_humana(
         return NOT_FOUND
     action = OPERATIONS[call.operacao]
     # O valor sai do banco, nunca da proposta do modelo. O hash amarra a aprovação a esta ação
-    # exata: a etapa 9 refaz a conta antes de executar.
-    payload = {
-        "action": action.value,
-        "customer": invoice.customer,
-        "invoice": invoice.code,
-        "amount": str(invoice.amount),
-    }
-    payload_hash = _payload_hash(payload)
+    # exata, e a decisão humana refaz a conta antes de executar.
+    payload = approval_payload(
+        action, customer=invoice.customer, invoice=invoice.code, amount=invoice.amount
+    )
+    bound_hash = payload_hash(payload)
     created = connection.execute(
         insert(Approval)
         .values(
@@ -262,7 +255,7 @@ def solicitar_aprovacao_humana(
             invoice_id=invoice.id,
             action=action,
             payload=payload,
-            payload_hash=payload_hash,
+            payload_hash=bound_hash,
             reason=call.motivo,
             expires_at=func.now() + _APPROVAL_VALIDITY,
         )
@@ -277,7 +270,7 @@ def solicitar_aprovacao_humana(
         code = connection.execute(
             select(Approval.code).where(
                 Approval.request_id == context.request_id,
-                Approval.payload_hash == payload_hash,
+                Approval.payload_hash == bound_hash,
                 Approval.status == ApprovalStatus.PENDING,
             )
         ).scalar_one()
