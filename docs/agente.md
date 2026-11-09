@@ -70,7 +70,7 @@ Invariante 6. A regra sai do que já aconteceu no banco, nunca do que o modelo d
 | Consulta deu certo | Tudo acima | Também `resolvido` |
 | Cliente diz que pagou e a fatura consta pendente | Tudo acima | **Sem** `resolvido` |
 | Última ação recusada ou com erro | Finalizar, encaminhar | `aguardando_informacao`, `bloqueado` |
-| Chamado criado ou caso encaminhado | Só finalizar | Só `encaminhado` |
+| Chamado criado ou caso encaminhado | Nada: o backend encerra sem chamar o modelo | Só `encaminhado` |
 | Aprovação pedida | Só finalizar | Só `aguardando_aprovacao` |
 
 **`encaminhado` não pode ser só um texto.** O desfecho só é oferecido depois de `criar_chamado` ou
@@ -117,6 +117,11 @@ porque pode ser justamente o que não deveria sair.
 - **Situação no futuro:** só "ser resolvido" e "será resolvido" escapam da conferência. Outra redação é reprovada.
 - **O erro favorecido é o contrário:** uma resposta correta com algo fora dos resultados vai para um humano. A
   etapa 12 mede quanto isso custa.
+
+**Depois de decidido, quem escreve é o backend.** Com um chamado, um encaminhamento ou um pedido de aprovação, o
+laço encerra sem chamar o modelo, com um texto montado a partir do resultado da ferramenta. A medição da etapa 8 mostrou
+por quê: nesse ponto o modelo prometia o que ninguém decidiu ("a alteração será efetivada imediatamente"), e sem número
+nem código o verificador não tem o que conferir. O custo é uma mensagem menos natural, que não comenta o caso.
 
 ## O canário
 

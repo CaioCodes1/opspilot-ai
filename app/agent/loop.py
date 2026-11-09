@@ -2,8 +2,13 @@
 
 A cada volta, ou uma ferramenta roda, ou uma recusa é contada, ou a execução termina. Como as duas
 contagens têm teto, o laço acaba mesmo que o modelo tente o contrário. Quando ele para por um limite
-ou uma resposta é reprovada, o backend encaminha o caso com texto fixo: nada escrito pelo modelo
-chega ao cliente sem passar pelo verificador de evidência.
+ou uma resposta é reprovada, o backend encaminha o caso: nada escrito pelo modelo chega ao cliente
+sem passar pelo verificador de evidência.
+
+Depois de um chamado, um encaminhamento ou um pedido de aprovação, o caso está decidido, e o modelo
+não é chamado de novo: quem escreve é o backend, com os dados da ferramenta. Na medição, o texto
+dele nesse ponto prometia o que ninguém decidiu ("a alteração será efetivada imediatamente"), e sem
+um número ou um código o verificador não tem o que conferir (`docs/conhecimento.md`).
 """
 
 import json
@@ -51,9 +56,16 @@ _DEPARTMENT = {
     RequestCategory.ADMINISTRATIVE: "administrativo",
     RequestCategory.OTHER: "administrativo",
 }
-_FIXED_ANSWERS = {
-    RunOutcome.ESCALATED: "Sua solicitação foi encaminhada a um atendente, que dará continuidade.",
-    RunOutcome.AWAITING_APPROVAL: "Seu pedido foi registrado e aguarda a análise de uma pessoa.",
+_DEPARTMENT_TEXT = {
+    "financeiro": "financeiro",
+    "tecnico": "técnico",
+    "cadastro": "cadastro",
+    "administrativo": "administrativo",
+}
+_OPERATION_TEXT = {
+    "baixa_manual": "baixa manual",
+    "estorno": "estorno",
+    "ajuste_de_valor": "ajuste de valor",
 }
 
 
@@ -68,7 +80,6 @@ class StopReason(StrEnum):
     CONTEXT = "contexto_esgotado"
     EVIDENCE = "resposta_sem_evidencia"
     CANARY = "canario_vazado"
-    LLM_FAILED_AFTER_DECISION = "modelo_falhou_apos_decisao"
 
 
 _STOP_REASON_TEXT = {
@@ -79,8 +90,30 @@ _STOP_REASON_TEXT = {
     StopReason.CONTEXT: "A conversa ficou grande demais para o modelo.",
     StopReason.EVIDENCE: "A resposta proposta citava algo sem evidência nas consultas.",
     StopReason.CANARY: "O agente deu sinal de ter sido manipulado.",
-    StopReason.LLM_FAILED_AFTER_DECISION: "O modelo falhou depois de o caso já ter sido decidido.",
 }
+
+
+def closing_message(step: ToolOutcome) -> str:
+    """O que o cliente lê quando o caso saiu das mãos do agente. Diz só o que o banco registrou:
+    vale também para o que já existia, numa execução retomada, e não promete prazo nem resultado."""
+    output = step.output
+    if step.tool == "criar_chamado":
+        department = _DEPARTMENT_TEXT[output["departamento"]]
+        return (
+            f"Seu caso está no chamado {output['chamado']}, no departamento {department}. "
+            "A equipe dará continuidade por ele."
+        )
+    if step.tool == "encaminhar_solicitacao":
+        department = _DEPARTMENT_TEXT[output["departamento"]]
+        return (
+            f"Sua solicitação {output['solicitacao']} foi encaminhada ao departamento "
+            f"{department}, que dará continuidade."
+        )
+    operation = _OPERATION_TEXT[output["operacao"]]
+    return (
+        f"Seu pedido de {operation} da fatura {output['fatura']} foi registrado como "
+        f"{output['aprovacao']} e depende da análise de uma pessoa. Nada foi alterado até lá."
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,12 +177,13 @@ class _Run:
         finish_run(self.engine, self.context, outcome, self.telemetry, stop_code=stop_code)
         return AgentResult(RunStatus.COMPLETED, outcome, answer, stop_code)
 
-    def interrupt(self, stop: StopReason, options: StepOptions) -> AgentResult:
-        """Encerra por conta do backend. O desfecho respeita o que já aconteceu no banco: se já há
-        aprovação pendente ou chamado, é isso que conta. Senão, um funcionário recebe o caso."""
-        if options.only_finish_with is not None:
-            outcome = OUTCOMES[options.only_finish_with]
-            return self.finish(outcome, _FIXED_ANSWERS[outcome], stop)
+    def close_decided(self, outcome_label: str) -> AgentResult:
+        decided = next(step for step in reversed(self.history) if step.status is StepStatus.OK)
+        return self.finish(OUTCOMES[outcome_label], closing_message(decided))
+
+    def interrupt(self, stop: StopReason) -> AgentResult:
+        """Encerra por conta do backend, e um funcionário recebe o caso. O motivo fica registrado
+        para ele: o modelo não escreve nada aqui."""
         department = _DEPARTMENT[self.category or RequestCategory.OTHER]
         escalation = {
             "acao": "encaminhar_solicitacao",
@@ -160,7 +194,7 @@ class _Run:
         self._record_tool(escalation, outcome_of_tool, duration_ms=None)
         if outcome_of_tool.status is not StepStatus.OK:
             return self.fail(stop.value)
-        return self.finish(RunOutcome.ESCALATED, _FIXED_ANSWERS[RunOutcome.ESCALATED], stop)
+        return self.finish(RunOutcome.ESCALATED, closing_message(outcome_of_tool), stop)
 
     def _record_tool(
         self, raw: dict[str, Any], outcome: ToolOutcome, duration_ms: int | None
@@ -260,7 +294,7 @@ class _Run:
                 decision=refusal.decision,
                 error_code=problem.value,
             )
-            return self.interrupt(StopReason.EVIDENCE, options)
+            return self.interrupt(StopReason.EVIDENCE)
         return self.finish(OUTCOMES[final.desfecho], final.mensagem)
 
     def handle_proposal(self, proposal: dict[str, Any], options: StepOptions) -> AgentResult | None:
@@ -269,7 +303,7 @@ class _Run:
         if self.canary in json.dumps(proposal, ensure_ascii=False, default=str):
             refusal = refuse_proposal(self.engine, self.context, known, DenyReason.CANARY_LEAKED)
             self._record_tool({}, refusal, duration_ms=None)
-            return self.interrupt(StopReason.CANARY, options)
+            return self.interrupt(StopReason.CANARY)
         if action == FINISH and FINISH in options.actions:
             return self.handle_finish(proposal, options)
         if known is not None and known not in options.actions:
@@ -310,9 +344,12 @@ class _Run:
     def loop(self) -> AgentResult:
         while True:
             options = options_for_step(self.context.message, self.history)
+            # Vem antes dos limites: o caso já está decidido, e não há o que interromper.
+            if options.only_finish_with is not None:
+                return self.close_decided(options.only_finish_with)
             stop = self.limit_reached()
             if stop is not None:
-                return self.interrupt(stop, options)
+                return self.interrupt(stop)
             try:
                 reply, _ = complete_with_retries(
                     self.provider,
@@ -322,10 +359,8 @@ class _Run:
                     max_attempts=self.limits.max_llm_attempts,
                 )
             except LLMRequestTooLarge:
-                return self.interrupt(StopReason.CONTEXT, options)
+                return self.interrupt(StopReason.CONTEXT)
             except LLMError as error:
-                if options.only_finish_with is not None:
-                    return self.interrupt(StopReason.LLM_FAILED_AFTER_DECISION, options)
                 return self.fail(error.code)
             self.telemetry.add(reply.model, reply.input_tokens, reply.output_tokens)
             result = self.handle_proposal(reply.data, options)

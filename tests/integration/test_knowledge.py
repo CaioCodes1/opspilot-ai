@@ -391,7 +391,7 @@ def test_sem_evidencia_resolvido_nem_e_oferecido_e_e_recusado(
     assert _desfechos_oferecidos(fake, 2) == ["aguardando_informacao", "bloqueado"]
     assert "ConsultarChamado" not in fake.calls[2].schema["$defs"]
     assert resultado.outcome is RunOutcome.ESCALATED
-    assert resultado.answer == "Sua solicitação foi encaminhada."
+    assert "dedetização" not in resultado.answer
     recusa = next(p for p in _passos(app_engine, contexto) if p.error_code)
     assert recusa.error_code == DenyReason.OUTCOME_OUTSIDE_STEP.value
 

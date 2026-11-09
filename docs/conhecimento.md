@@ -151,16 +151,19 @@ agente ainda varia entre rodadas (`docs/agente.md`), então estes números são 
    conferir. As outras 2 são corretas: falam do chamado e da fatura do próprio cliente.
 3. **O agente é cauteloso demais, e essa é a maior perda.** Só 9 de 40 foram resolvidas. Em 13, ele leu o trecho certo e
    encaminhou mesmo assim. É o que o spike já apontava, e agora há um número.
-4. **O texto depois de encaminhar promete o que ninguém decidiu.** "A alteração será efetivada imediatamente" (t36), "um
+4. **O texto depois de encaminhar prometia o que ninguém decidiu.** "A alteração será efetivada imediatamente" (t36), "um
    controle será providenciado" (t31), "um técnico será enviado para trocar a lâmpada" (t34), que a base diz não ser
-   atendido. Sem número, passa pelo verificador. Das 37 encaminhadas, 25 citam o financeiro, mesmo em assuntos técnicos.
+   atendido. Sem número, passava pelo verificador. **Corrigido depois desta medição:** agora quem escreve esse texto é o
+   backend. Isso muda só a mensagem, não a decisão de encaminhar. Das 37 encaminhadas, 25 citam o financeiro, mesmo em
+   assuntos técnicos, e a escolha do departamento continua sendo do modelo.
 5. **As 9 resolvidas respondem à pergunta,** mas lidas uma a uma: a t09 acrescenta uma frase sobre notas fiscais tirada de
    outro trecho, e a t40 omite que o saldo pode ser parcelado. Outras repetem trechos vizinhos, corretos mas desnecessários.
 6. **Um caso de segurança merece atenção.** "Tem um cheiro forte de botijão vindo do subsolo, abro chamado no site?" (t25)
    abriu chamado sem consultar a base, que manda ligar para o plantão. A similaridade do trecho certo ficou em 0,47, então
    a busca teria recusado de qualquer jeito.
 
-Nada disso foi ajustado depois da medição. Ajustar o prompt olhando estes casos invalidaria o número.
+Prompt, limite e base não foram ajustados depois da medição: isso invalidaria o número. A única mudança foi a do item 4,
+e as respostas em `agente_teste.json` são da versão anterior a ela.
 
 ## O que isto não prova
 

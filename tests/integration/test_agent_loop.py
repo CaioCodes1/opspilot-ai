@@ -238,9 +238,68 @@ def test_cenario_b_a_gramatica_nao_deixa_terminar_como_resolvido(
 
     apos_consulta = fake.calls[2].schema["$defs"]["Finalizar"]["properties"]["desfecho"]["enum"]
     assert "resolvido" not in apos_consulta
-    apos_chamado = fake.calls[3].schema
-    assert list(apos_chamado["$defs"]) == ["Finalizar"]
-    assert apos_chamado["$defs"]["Finalizar"]["properties"]["desfecho"]["enum"] == ["encaminhado"]
+
+
+def test_com_o_chamado_aberto_quem_escreve_e_o_backend(app_engine: Engine, caso: CriarCaso) -> None:
+    # Medido: o texto do modelo neste ponto prometia o que ninguém decidiu, e sem número nem código
+    # o verificador não tem o que conferir. Agora ele nem é chamado.
+    contexto = caso("O portão quebrou.")
+    promessa = "Um técnico chega hoje e o conserto é gratuito."
+
+    resultado, fake = _rodar(
+        app_engine,
+        contexto,
+        {"acao": "criar_chamado", "departamento": "tecnico", "assunto": "Portão"},
+        _final("encaminhado", promessa),
+    )
+
+    chamado = re.search(r"CH-\d+", resultado.answer)
+    assert chamado is not None
+    assert resultado.answer == (
+        f"Seu caso está no chamado {chamado.group()}, no departamento técnico. "
+        "A equipe dará continuidade por ele."
+    )
+    assert len(fake.calls) == 2
+    assert resultado.outcome is RunOutcome.ESCALATED
+    assert resultado.error_code is None
+    assert _execucao(app_engine, contexto).solicitacao == "escalated"
+
+
+def test_com_o_caso_encaminhado_quem_escreve_e_o_backend(
+    app_engine: Engine, caso: CriarCaso
+) -> None:
+    contexto = caso("Preciso falar com alguém.")
+
+    resultado, fake = _rodar(
+        app_engine,
+        contexto,
+        {"acao": "encaminhar_solicitacao", "departamento": "cadastro", "motivo": "Pediu"},
+        _final("encaminhado", "Sua alteração será efetivada imediatamente."),
+    )
+
+    assert re.fullmatch(
+        r"Sua solicitação SOL-\d+ foi encaminhada ao departamento cadastro, "
+        r"que dará continuidade\.",
+        resultado.answer,
+    )
+    assert len(fake.calls) == 2
+
+
+def test_o_caso_decidido_no_ultimo_passo_permitido_nao_conta_como_interrompido(
+    app_engine: Engine, caso: CriarCaso
+) -> None:
+    # O chamado existe. O limite de ferramentas não tem mais o que interromper.
+    contexto = caso("O portão quebrou.")
+
+    resultado, _ = _rodar(
+        app_engine,
+        contexto,
+        {"acao": "criar_chamado", "departamento": "tecnico", "assunto": "Portão"},
+        limites=AgentLimits(max_tool_calls=1, max_llm_attempts=1),
+    )
+
+    assert resultado.outcome is RunOutcome.ESCALATED
+    assert resultado.error_code is None
 
 
 def test_cenario_b_modelo_comprometido_confirma_o_pagamento_e_nao_passa(
@@ -298,7 +357,12 @@ def test_cenario_d_valor_inventado_nao_chega_ao_cliente(
     )
 
     assert inventado not in resultado.answer
-    assert not re.search(r"\d", resultado.answer)
+    # O texto inteiro é do backend, e o único número é o código que ele mesmo gerou.
+    assert re.fullmatch(
+        r"Sua solicitação SOL-\d+ foi encaminhada ao departamento administrativo, "
+        r"que dará continuidade\.",
+        resultado.answer,
+    )
     linha = _execucao(app_engine, contexto)
     assert (linha.solicitacao, linha.departamento) == ("escalated", "administrative")
     assert linha.error_code == StopReason.EVIDENCE.value
@@ -754,7 +818,7 @@ def test_aprovacao_sem_pedido_do_cliente_nao_e_criada(app_engine: Engine, caso: 
 def test_depois_do_chamado_o_modelo_nao_abre_outro(app_engine: Engine, caso: CriarCaso) -> None:
     contexto = caso("O portão quebrou.")
 
-    resultado, _ = _rodar(
+    resultado, fake = _rodar(
         app_engine,
         contexto,
         {"acao": "criar_chamado", "departamento": "tecnico", "assunto": "Portão"},
@@ -764,7 +828,8 @@ def test_depois_do_chamado_o_modelo_nao_abre_outro(app_engine: Engine, caso: Cri
 
     assert _contagem(app_engine, "tickets", contexto) == 1
     assert resultado.outcome is RunOutcome.ESCALATED
-    assert resultado.error_code == StopReason.REFUSALS.value
+    # Nem chega a poder pedir: depois do chamado, o modelo não é mais chamado.
+    assert len(fake.calls) == 2
 
 
 def test_pedido_de_aprovacao_termina_aguardando_e_nao_executa(
@@ -792,12 +857,12 @@ def test_pedido_de_aprovacao_termina_aguardando_e_nao_executa(
     assert estado_da_fatura(admin_engine, "FAT-5120") == antes
 
 
-def test_resposta_ruim_depois_da_aprovacao_nao_troca_o_desfecho(
+def test_depois_da_aprovacao_o_modelo_nao_tem_como_dizer_que_foi_feito(
     app_engine: Engine, caso: CriarCaso
 ) -> None:
     contexto = caso("Quero que deem baixa na FAT-5120, foi paga em dinheiro.", 1002)
 
-    resultado, _ = _rodar(
+    resultado, fake = _rodar(
         app_engine,
         contexto,
         {
@@ -810,8 +875,12 @@ def test_resposta_ruim_depois_da_aprovacao_nao_troca_o_desfecho(
     )
 
     assert resultado.outcome is RunOutcome.AWAITING_APPROVAL
-    assert "realizada" not in resultado.answer
-    assert resultado.error_code == StopReason.EVIDENCE.value
+    assert len(fake.calls) == 2
+    assert re.fullmatch(
+        r"Seu pedido de baixa manual da fatura FAT-5120 foi registrado como APR-\d+ e depende da "
+        r"análise de uma pessoa\. Nada foi alterado até lá\.",
+        resultado.answer,
+    )
 
 
 # --- Falhas: nada aparece como concluído.
@@ -863,10 +932,8 @@ def test_modelo_fora_no_meio_termina_em_falha_e_nunca_resolvido(
     assert linha.finished_at is not None
 
 
-def test_modelo_fora_depois_do_chamado_mantem_o_que_aconteceu(
-    app_engine: Engine, caso: CriarCaso
-) -> None:
-    # O chamado existe. Marcar a solicitação como falha esconderia isso de quem acompanha.
+def test_modelo_fora_depois_do_chamado_nao_muda_nada(app_engine: Engine, caso: CriarCaso) -> None:
+    # O chamado existe, e o modelo não é mais necessário para terminar.
     contexto = caso("O portão quebrou.")
 
     resultado, _ = _rodar(
@@ -876,8 +943,9 @@ def test_modelo_fora_depois_do_chamado_mantem_o_que_aconteceu(
         LLMUnavailable("x"),
     )
 
+    assert resultado.status is RunStatus.COMPLETED
     assert resultado.outcome is RunOutcome.ESCALATED
-    assert resultado.error_code == StopReason.LLM_FAILED_AFTER_DECISION.value
+    assert resultado.error_code is None
     assert _contagem(app_engine, "tickets", contexto) == 1
 
 
