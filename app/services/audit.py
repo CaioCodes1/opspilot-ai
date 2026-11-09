@@ -24,7 +24,7 @@ _ENTITY_ID = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
 # nem um JWT ou uma chave, que têm maiúsculas.
 _DETAIL_TEXT = re.compile(r"[a-z0-9_:.-]{1,64}")
 _ALLOWED_DETAILS = frozenset(
-    {"decision", "department", "operation", "reason", "role", "scopes", "status"}
+    {"channel", "decision", "department", "operation", "reason", "role", "scopes", "status"}
 )
 
 DetailValue = str | int | bool | list[str]

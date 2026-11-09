@@ -6,14 +6,15 @@ Projeto de portfólio, com empresa e dados inteiramente fictícios.
 
 > **Em construção.** Estão prontos a base do repositório, a medição do modelo local, o banco de
 > dados, a autenticação, as ferramentas, o motor de política, a porta do modelo, a classificação,
-> o laço do agente, a base de conhecimento e a decisão humana sobre as aprovações. A rota de entrada ainda
-> não existe. O plano
+> o laço do agente, a base de conhecimento, a decisão humana sobre as aprovações, a rota de entrada e
+> os workflows do n8n. O plano
 > está em [docs/planejamento.md](docs/planejamento.md), a medição em [docs/spike.md](docs/spike.md), o
 > banco em [docs/banco.md](docs/banco.md), a autenticação em
 > [docs/autenticacao.md](docs/autenticacao.md), as ferramentas em
 > [docs/ferramentas.md](docs/ferramentas.md), a classificação em [docs/llm.md](docs/llm.md), o laço em
-> [docs/agente.md](docs/agente.md), a base em [docs/conhecimento.md](docs/conhecimento.md) e as aprovações em
-> [docs/aprovacoes.md](docs/aprovacoes.md). Este README ganha a versão completa na etapa 13.
+> [docs/agente.md](docs/agente.md), a base em [docs/conhecimento.md](docs/conhecimento.md), as aprovações em
+> [docs/aprovacoes.md](docs/aprovacoes.md) e o n8n em [docs/n8n.md](docs/n8n.md). Este README ganha a
+> versão completa na etapa 13.
 
 ## Como executar
 
@@ -45,6 +46,14 @@ Isso não depende do modelo. O que precisa do Ollama ligado é separado, e falha
 
 ```bash
 .venv/Scripts/python -m pytest -m ollama
+```
+
+Os fluxos do n8n têm um teste de ponta a ponta à parte, que sobe n8n, API e worker e desliga tudo no
+fim. Precisa de Node 20+ e do Mailpit ([docs/n8n.md](docs/n8n.md)):
+
+```bash
+docker-compose --profile n8n up -d mailpit
+TEST_DATABASE_URL=postgresql+psycopg://opspilot:opspilot@127.0.0.1:5436/opspilot_test .venv/Scripts/python scripts/n8n.py --testes
 ```
 
 ## Como atualizar dependências

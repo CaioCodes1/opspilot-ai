@@ -182,8 +182,8 @@ essa causa. A avaliação da etapa 12 precisa repetir os casos.
 
 - **Nada disto mede a qualidade do modelo.** Os cenários rodam com `Fake`, como o plano define para esta etapa. Eles
   provam o que o backend faz com cada resposta, não que o modelo escolhe bem. Isso é a etapa 12.
-- **`POST /v1/requests` não existe.** Os testes gravam a solicitação direto no banco. A rota depende de decidir como
-  amarrar a chave de serviço a um cliente (invariante 2).
+- **A entrada pela API chegou na etapa 10** (`POST /v1/requests`, [docs/n8n.md](n8n.md)). Os testes deste
+  documento continuam gravando a solicitação direto no banco.
 - **O worker não está no `compose.yaml`.** Roda com `python -m app.agent.worker`. A memória da pilha completa só será
   medida nas etapas 10 e 11, e `main()` não tem teste automático.
 - **Cenário F só em parte.** O modelo fora do ar é simulado: a queda de verdade é da etapa 12. O cenário C fecha na

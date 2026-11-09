@@ -125,8 +125,8 @@ quando o agente pede e quando o humano aprova, então não há como os dois cál
 
 ## O que não está provado
 
-- **Não há notificação ao cliente.** O fluxo do plano termina com "estado final + notificação". Avisar o cliente da
-  baixa ou da recusa é da etapa 10, com o n8n.
+- **A notificação ao cliente veio na etapa 10.** O n8n avisa a baixa, a recusa e o pedido vencido pelo texto
+  que `GET /v1/requests` monta a partir da aprovação ([docs/n8n.md](n8n.md)).
 - **Um aprovador consegue aprovar o que ele mesmo pediu?** Hoje quem pede é sempre o agente, então a pergunta não
   existe. Se um funcionário puder criar pedidos, falta a regra de que quem pede não aprova.
 - **Pedido vencido continua `pending` até alguém tentar decidir.** Nenhum processo varre os vencidos. A lista mostra o

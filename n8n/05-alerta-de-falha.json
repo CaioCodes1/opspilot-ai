@@ -1,0 +1,190 @@
+{
+  "id": "opspilotFalhas01",
+  "name": "OpsPilot 5 · Alerta de falha",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "a1b2c3d4-0005-4a00-9000-000000000025",
+      "name": "Sobre este fluxo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        40
+      ],
+      "parameters": {
+        "content": "## Alerta de falha\nAvisa a equipe quando uma solicitação termina em `failed` (modelo fora do ar, resposta inválida). O cliente não recebe nada daqui: a falha não é um desfecho.",
+        "width": 440,
+        "height": 200,
+        "color": 7
+      }
+    },
+    {
+      "id": "a1b2c3d4-0005-4a00-9000-000000000026",
+      "name": "A cada minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0005-4a00-9000-000000000027",
+      "name": "Ler cursor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Até onde este fluxo já avisou. Só uma execução ativada (pelo agendamento) guarda o valor.\n// Na primeira vez, olha 15 minutos para trás: o que mudou antes disso não é avisado.\nconst estado = $getWorkflowStaticData('global');\nconst desde = estado.cursor || new Date(Date.now() - 15 * 60 * 1000).toISOString();\nreturn [{ json: { desde } }];"
+      }
+    },
+    {
+      "id": "a1b2c3d4-0005-4a00-9000-000000000028",
+      "name": "Buscar na API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.OPSPILOT_API_URL }}/v1/requests?status=failed&limit=100&updated_after={{ encodeURIComponent($json.desde) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.OPSPILOT_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0005-4a00-9000-000000000029",
+      "name": "Montar avisos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const lista = $input.first().json.body;\nif (!Array.isArray(lista)) throw new Error('a API não devolveu uma lista');\nreturn lista.map((s) => ({\n  json: {\n    para: 'suporte@opspilot.example',\n    assunto: `Falha no atendimento: ${s.request}`,\n    texto: `O agente não conseguiu tratar a solicitação ${s.request}, do cliente ${s.customer}. ` +\n      'Ela precisa de uma pessoa.',\n    atualizada_em: s.updated_at,\n  },\n}));"
+      }
+    },
+    {
+      "id": "a1b2c3d4-0005-4a00-9000-000000000030",
+      "name": "Enviar e-mail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.OPSPILOT_MAILPIT_URL }}/api/v1/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ From: { Email: 'atendimento@opspilot.example', Name: 'OpsPilot' }, To: [{ Email: $json.para }], Subject: $json.assunto, Text: $json.texto }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1b2c3d4-0005-4a00-9000-000000000031",
+      "name": "Avançar cursor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Só depois de enviar: se um envio falhar, a execução para aqui e o cursor não anda.\n// Então um aviso pode sair duas vezes, mas nenhum se perde.\nconst avisos = $('Montar avisos').all();\nconst estado = $getWorkflowStaticData('global');\nestado.cursor = avisos[avisos.length - 1].json.atualizada_em;\nreturn [{ json: { cursor: estado.cursor, enviados: avisos.length } }];"
+      }
+    }
+  ],
+  "connections": {
+    "A cada minuto": {
+      "main": [
+        [
+          {
+            "node": "Ler cursor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cursor": {
+      "main": [
+        [
+          {
+            "node": "Buscar na API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar na API": {
+      "main": [
+        [
+          {
+            "node": "Montar avisos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar avisos": {
+      "main": [
+        [
+          {
+            "node": "Enviar e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar e-mail": {
+      "main": [
+        [
+          {
+            "node": "Avançar cursor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

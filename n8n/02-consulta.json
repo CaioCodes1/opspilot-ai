@@ -1,0 +1,183 @@
+{
+  "id": "opspilotConsulta",
+  "name": "OpsPilot 2 · Consulta da situação",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "a1b2c3d4-0002-4a00-9000-000000000005",
+      "name": "Sobre este fluxo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        40
+      ],
+      "parameters": {
+        "content": "## Consulta\n`GET ?codigo=SOL-...&cliente=CLI-...` devolve a situação e a resposta. Exige os dois códigos e confere que a solicitação é daquele cliente. **Não é autenticação:** os dois são sequenciais. Nunca devolve o e-mail do cliente.",
+        "width": 440,
+        "height": 200,
+        "color": 7
+      }
+    },
+    {
+      "id": "a1b2c3d4-0002-4a00-9000-000000000006",
+      "name": "Pedido de consulta",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "opspilot/situacao",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "6d0f6b8e-0002-4c1a-9a01-000000000002"
+    },
+    {
+      "id": "a1b2c3d4-0002-4a00-9000-000000000007",
+      "name": "Formato válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "formato",
+              "leftValue": "={{ /^SOL-[0-9]{1,18}$/.test($json.query.codigo || '') && /^CLI-[0-9]{1,18}$/.test($json.query.cliente || '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1b2c3d4-0002-4a00-9000-000000000008",
+      "name": "Ler solicitação na API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.OPSPILOT_API_URL }}/v1/requests/{{ $json.query.codigo }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.OPSPILOT_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0002-4a00-9000-000000000009",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.statusCode === 200 && $json.body.customer === $('Pedido de consulta').first().json.query.cliente ? { solicitacao: $json.body.request, situacao: $json.body.status, resposta: $json.body.answer } : { erro: 'solicitação não encontrada' }) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode === 200 && $json.body.customer === $('Pedido de consulta').first().json.query.cliente ? 200 : 404 }}"
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0002-4a00-9000-000000000010",
+      "name": "Responder não encontrada",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        500
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ erro: 'solicitação não encontrada' }) }}",
+        "options": {
+          "responseCode": 404
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Pedido de consulta": {
+      "main": [
+        [
+          {
+            "node": "Formato válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formato válido?": {
+      "main": [
+        [
+          {
+            "node": "Ler solicitação na API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder não encontrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler solicitação na API": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

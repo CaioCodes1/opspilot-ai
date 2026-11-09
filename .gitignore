@@ -8,3 +8,5 @@ __pycache__/
 coverage.xml
 htmlcov/
 .env
+.n8n-local/
+logs/

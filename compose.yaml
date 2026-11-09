@@ -6,6 +6,7 @@
 #   docker compose run --rm migrate python -m app.db.seed   # dados fictícios
 #   docker compose run --rm migrate python -m app.db.demo_users   # usuários; mostra as senhas
 #   docker compose --profile test up -d db-test   # banco descartável dos testes
+#   docker compose --profile n8n up -d mailpit    # caixa de e-mail falsa dos avisos do n8n
 #
 # - Nenhum bind mount: o Docker Desktop do Windows recusa montar arquivo do host.
 # - Segredos só do .env, com `${VAR:?}`: o compose se recusa a subir se faltar.
@@ -57,6 +58,15 @@ services:
     ports:
       - "127.0.0.1:5436:5432"
 
+  # Caixa de e-mail falsa para os avisos do n8n: recebe tudo e não entrega nada a ninguém. O n8n
+  # envia pela API HTTP dela, então nenhuma credencial de SMTP precisa existir.
+  mailpit:
+    image: axllent/mailpit:v1.32.0
+    profiles: [n8n]
+    environment:
+      MP_MAX_MESSAGES: 500
+    ports:
+      - "127.0.0.1:8025:8025"
   migrate:
     build: .
     image: opspilot:local

@@ -1,0 +1,122 @@
+{
+  "id": "opspilotEntrada1",
+  "name": "OpsPilot 1 · Entrada de solicitação",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "a1b2c3d4-0001-4a00-9000-000000000001",
+      "name": "Sobre este fluxo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        40
+      ],
+      "parameters": {
+        "content": "## Entrada\nRecebe `{cliente, mensagem, id}` e cria a solicitação na API. O `id` vira a chave de idempotência: reenviar o mesmo pedido devolve a mesma solicitação. Quem valida é a API; o fluxo só repassa o código e a mensagem de erro.",
+        "width": 440,
+        "height": 200,
+        "color": 7
+      }
+    },
+    {
+      "id": "a1b2c3d4-0001-4a00-9000-000000000002",
+      "name": "Pedido recebido",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "opspilot/entrada",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "6d0f6b8e-0001-4c1a-9a01-000000000001"
+    },
+    {
+      "id": "a1b2c3d4-0001-4a00-9000-000000000003",
+      "name": "Criar solicitação na API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.OPSPILOT_API_URL }}/v1/requests",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.OPSPILOT_API_KEY }}"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.body.id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ customer: $json.body.cliente, message: $json.body.mensagem }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0001-4a00-9000-000000000004",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.statusCode < 300 ? { solicitacao: $json.body.request, situacao: $json.body.status } : { erro: $json.body.detail }) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Pedido recebido": {
+      "main": [
+        [
+          {
+            "node": "Criar solicitação na API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar solicitação na API": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

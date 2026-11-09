@@ -148,6 +148,7 @@ class AuditAction(StrEnum):
     USER_PASSWORD_RESET = "user.password_reset"  # noqa: S105 - nome de ação, não uma senha
     TICKET_CREATED = "ticket.created"
     TICKET_STATUS_CHANGED = "ticket.status_changed"
+    REQUEST_CREATED = "request.created"
     REQUEST_ESCALATED = "request.escalated"
     DECISION_RECORDED = "agent.decision_recorded"
     APPROVAL_REQUESTED = "approval.requested"
