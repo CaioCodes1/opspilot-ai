@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import InterfaceError, OperationalError
 from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 
-from app.api import api_keys, approvals, auth, health, requests
+from app.api import api_keys, approvals, auth, dashboard, health, requests
 from app.api.access import enforce_access
 from app.core.config import Settings
 from app.db.session import build_engine
@@ -74,4 +74,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(api_keys.router)
     app.include_router(approvals.router)
     app.include_router(requests.router)
+    app.include_router(dashboard.router)
     return app

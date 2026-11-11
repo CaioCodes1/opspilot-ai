@@ -13,9 +13,11 @@ step() { printf '\n==> %s\n' "$1"; }
 
 step "Ruff (lint + regras de segurança)"; "$PY" -m ruff check .
 step "Ruff (formato)"; "$PY" -m ruff format --check .
-step "mypy (estrito)"; "$PY" -m mypy app
+step "mypy (estrito)"; "$PY" -m mypy app dashboard
 step "Testes + cobertura"; "$PY" -m pytest -q --cov --cov-report=term
 step "Deriva entre modelos e migrações"
 OPSPILOT_MIGRATION_DATABASE_URL="$TEST_DATABASE_URL" "$PY" -m alembic check
-step "Dependências vulneráveis"; "$PY" -m pip_audit --require-hashes --disable-pip -r requirements.lock
+step "Dependências vulneráveis"
+"$PY" -m pip_audit --require-hashes --disable-pip -r requirements.lock
+"$PY" -m pip_audit --require-hashes --disable-pip -r requirements-dashboard.lock
 printf '\nTudo verde.\n'

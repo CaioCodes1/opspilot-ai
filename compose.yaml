@@ -2,7 +2,7 @@
 # Pilha local do OpsPilot.
 #
 #   cp .env.example .env                          # e troque as senhas
-#   docker compose up -d --build                  # banco, migrações e API
+#   docker compose up -d --build                  # banco, migrações, API e painel (8501)
 #   docker compose run --rm migrate python -m app.db.seed   # dados fictícios
 #   docker compose run --rm migrate python -m app.db.demo_users   # usuários; mostra as senhas
 #   docker compose --profile test up -d db-test   # banco descartável dos testes
@@ -93,6 +93,20 @@ services:
         condition: service_completed_successfully
     ports:
       - "127.0.0.1:${API_PORT:-8002}:8000"
+
+  # O painel fala só com a API, pelo login de um funcionário: não recebe credencial do banco.
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    image: opspilot-dashboard:local
+    restart: unless-stopped
+    environment:
+      OPSPILOT_API_URL: http://api:8000
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-8501}:8501"
 
 volumes:
   db_data:

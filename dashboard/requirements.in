@@ -1,0 +1,2 @@
+# O dashboard roda separado da API e só fala com ela por HTTP: não precisa de nada além disto.
+streamlit>=1.66

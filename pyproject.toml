@@ -29,6 +29,8 @@ dev = [
     "ruff>=0.16",
     "mypy>=2.3",
     "pip-audit>=2.10",
+    # Para os testes do dashboard. A imagem dele usa só dashboard/requirements.in.
+    "streamlit>=1.66",
 ]
 
 [tool.ruff]
@@ -84,7 +86,7 @@ markers = [
 ]
 
 [tool.coverage.run]
-source = ["app"]
+source = ["app", "dashboard"]
 branch = true
 
 [tool.coverage.report]

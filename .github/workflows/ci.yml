@@ -30,7 +30,7 @@ jobs:
         run: pip install --require-hashes --no-deps -r requirements-dev.lock
       - run: ruff check --output-format=github .
       - run: ruff format --check .
-      - run: mypy app
+      - run: mypy app dashboard
 
   testes:
     name: Testes (unitários + integração no PostgreSQL)
@@ -81,7 +81,9 @@ jobs:
       - name: Dependências com vulnerabilidade conhecida
         # Audita o arquivo travado, não o ambiente: o pip e o que ele leva
         # embutido não são dependências do projeto.
-        run: pip-audit --require-hashes --disable-pip -r requirements.lock --desc
+        run: |
+          pip-audit --require-hashes --disable-pip -r requirements.lock --desc
+          pip-audit --require-hashes --disable-pip -r requirements-dashboard.lock --desc
       - name: Segredos no repositório e no histórico
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" \
@@ -111,6 +113,25 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: opspilot:ci
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Build do painel
+        run: docker build -f dashboard/Dockerfile -t opspilot-dashboard:ci .
+      - name: O painel sobe e responde
+        run: |
+          docker run -d --name painel -p 127.0.0.1:8501:8501 opspilot-dashboard:ci
+          for _ in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8501/_stcore/health && exit 0
+            sleep 1
+          done
+          docker logs painel
+          exit 1
+      - name: Portão do painel — vulnerabilidades HIGH/CRITICAL com correção disponível
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: opspilot-dashboard:ci
           format: table
           severity: HIGH,CRITICAL
           ignore-unfixed: true

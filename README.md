@@ -7,14 +7,14 @@ Projeto de portfólio, com empresa e dados inteiramente fictícios.
 > **Em construção.** Estão prontos a base do repositório, a medição do modelo local, o banco de
 > dados, a autenticação, as ferramentas, o motor de política, a porta do modelo, a classificação,
 > o laço do agente, a base de conhecimento, a decisão humana sobre as aprovações, a rota de entrada e
-> os workflows do n8n. O plano
+> os workflows do n8n e o dashboard. O plano
 > está em [docs/planejamento.md](docs/planejamento.md), a medição em [docs/spike.md](docs/spike.md), o
 > banco em [docs/banco.md](docs/banco.md), a autenticação em
 > [docs/autenticacao.md](docs/autenticacao.md), as ferramentas em
 > [docs/ferramentas.md](docs/ferramentas.md), a classificação em [docs/llm.md](docs/llm.md), o laço em
 > [docs/agente.md](docs/agente.md), a base em [docs/conhecimento.md](docs/conhecimento.md), as aprovações em
-> [docs/aprovacoes.md](docs/aprovacoes.md) e o n8n em [docs/n8n.md](docs/n8n.md). Este README ganha a
-> versão completa na etapa 13.
+> [docs/aprovacoes.md](docs/aprovacoes.md), o n8n em [docs/n8n.md](docs/n8n.md) e o painel em
+> [docs/dashboard.md](docs/dashboard.md). Este README ganha a versão completa na etapa 13.
 
 ## Como executar
 
@@ -28,6 +28,8 @@ docker-compose run --rm migrate python -m app.db.seed
 docker-compose run --rm migrate python -m app.db.demo_users   # mostra as senhas uma única vez
 curl http://127.0.0.1:8002/health
 ```
+
+O painel fica em http://127.0.0.1:8501 e entra com um dos usuários de demonstração.
 
 As senhas geradas não ficam guardadas. Se perdê-las, rode de novo com `--redefinir-senhas`.
 
