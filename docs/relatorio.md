@@ -126,7 +126,7 @@ dele por 15 minutos. É o preço de não deixar adivinhar a senha.
 | Ferramenta | Resultado |
 |---|---|
 | gitleaks 8.30.1, histórico inteiro | 0 vazamentos (13 commits antes desta etapa) |
-| Semgrep 1.181.1, sem telemetria, pacotes `p/python`, `p/security-audit`, `p/secrets`, `p/owasp-top-ten`, `p/dockerfile`, `p/jwt` | 276 regras, 138 arquivos, 12 achados: 7 reais (as ações do GitHub, corrigidas) e 5 falsos positivos, anotados no código com o motivo |
+| Semgrep 1.181.1, sem telemetria, pacotes `p/python`, `p/security-audit`, `p/secrets`, `p/owasp-top-ten`, `p/dockerfile`, `p/jwt` | Primeira rodada: 276 regras, 138 arquivos, 12 achados. 8 eram reais e foram corrigidos: as 7 ações do GitHub presas por tag e o `taskkill` do `scripts/n8n.py`, que vinha de um caminho do ambiente e agora é fixo. Os outros 4 eram falsos positivos (URL com esquema conferido ou fixa em 127.0.0.1; valor de constante numa migração) e estão anotados no código com o motivo. Segunda rodada, depois do commit, 145 arquivos: **0 achados** |
 | `pip-audit` nos dois locks | 0 vulnerabilidades conhecidas |
 | Ruff com as regras do Bandit | limpo |
 
