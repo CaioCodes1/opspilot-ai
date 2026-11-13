@@ -140,7 +140,7 @@ def _desligar(processo: subprocess.Popen[bytes]) -> None:
     if os.name == "nt":
         # O npx abre o node como filho: sem /T, o n8n continuaria rodando sozinho.
         # Caminho fixo, não do ambiente: o taskkill do sistema, e não um que alguém pôs no PATH.
-        taskkill = r"C:\Windows\System32	askkill.exe"
+        taskkill = r"C:\Windows\System32\taskkill.exe"
         subprocess.run(  # noqa: S603 - comando fixo do Windows
             [taskkill, "/PID", str(processo.pid), "/T", "/F"], capture_output=True, check=False
         )
