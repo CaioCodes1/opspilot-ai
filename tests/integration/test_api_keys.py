@@ -132,7 +132,8 @@ def test_criacao_com_corpo_hostil_e_recusada(
     client: TestClient, auth_header, corpo: dict[str, object]
 ) -> None:
     resposta = client.post("/v1/api-keys", json=corpo, headers=auth_header(ADMIN))
-    assert resposta.status_code == 422
+    # O de 200 KB nem chega à validação: o limite do corpo recusa antes (413).
+    assert resposta.status_code == (413 if len(str(corpo)) > 100_000 else 422)
 
 
 def test_chave_revogada_para_de_funcionar_na_hora(

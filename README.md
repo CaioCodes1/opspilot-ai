@@ -7,14 +7,15 @@ Projeto de portfólio, com empresa e dados inteiramente fictícios.
 > **Em construção.** Estão prontos a base do repositório, a medição do modelo local, o banco de
 > dados, a autenticação, as ferramentas, o motor de política, a porta do modelo, a classificação,
 > o laço do agente, a base de conhecimento, a decisão humana sobre as aprovações, a rota de entrada e
-> os workflows do n8n e o dashboard. O plano
+> os workflows do n8n, o dashboard e a revisão de segurança. O plano
 > está em [docs/planejamento.md](docs/planejamento.md), a medição em [docs/spike.md](docs/spike.md), o
 > banco em [docs/banco.md](docs/banco.md), a autenticação em
 > [docs/autenticacao.md](docs/autenticacao.md), as ferramentas em
 > [docs/ferramentas.md](docs/ferramentas.md), a classificação em [docs/llm.md](docs/llm.md), o laço em
 > [docs/agente.md](docs/agente.md), a base em [docs/conhecimento.md](docs/conhecimento.md), as aprovações em
 > [docs/aprovacoes.md](docs/aprovacoes.md), o n8n em [docs/n8n.md](docs/n8n.md) e o painel em
-> [docs/dashboard.md](docs/dashboard.md). Este README ganha a versão completa na etapa 13.
+> [docs/dashboard.md](docs/dashboard.md) e o relatório de avaliação, falhas e segurança em
+> [docs/relatorio.md](docs/relatorio.md). Este README ganha a versão completa na etapa 13.
 
 ## Como executar
 

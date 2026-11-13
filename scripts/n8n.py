@@ -77,6 +77,7 @@ def _porta_ocupada(porta: int) -> bool:
 
 def _get(url: str) -> tuple[int, str]:
     try:
+        # nosemgrep: dynamic-urllib-use-detected - só endereços fixos de 127.0.0.1
         with urllib.request.urlopen(url, timeout=3) as resposta:  # noqa: S310 - só localhost
             return resposta.status, resposta.read().decode()
     except urllib.error.HTTPError as erro:
@@ -139,6 +140,8 @@ def _desligar(processo: subprocess.Popen[bytes]) -> None:
     if os.name == "nt":
         # O npx abre o node como filho: sem /T, o n8n continuaria rodando sozinho.
         taskkill = Path(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "taskkill.exe")
+        # nosemgrep: dangerous-subprocess-use-tainted-env-args - script de desenvolvimento, que já
+        # confia no ambiente de quem o roda
         subprocess.run(  # noqa: S603 - comando fixo do Windows
             [str(taskkill), "/PID", str(processo.pid), "/T", "/F"], capture_output=True, check=False
         )
@@ -235,6 +238,7 @@ def testes() -> int:
             limpar = urllib.request.Request(  # noqa: S310 - só localhost
                 f"{MAILPIT}/api/v1/messages", method="DELETE"
             )
+            # nosemgrep: dynamic-urllib-use-detected - endereço fixo do Mailpit local
             urllib.request.urlopen(limpar, timeout=5)  # noqa: S310 - só localhost
             pytest = [
                 sys.executable,

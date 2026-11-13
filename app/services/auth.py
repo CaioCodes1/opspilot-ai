@@ -1,7 +1,9 @@
 """Transforma uma credencial em um `Principal`. Qualquer falha devolve `None`, e quem
 chama responde sempre a mesma coisa: o motivo da recusa não sai daqui."""
 
-from sqlalchemy import Engine, select
+from datetime import timedelta
+
+from sqlalchemy import Connection, Engine, func, select
 
 from app.core.config import Settings
 from app.core.security import (
@@ -10,12 +12,30 @@ from app.core.security import (
     issue_access_token,
     verify_password,
 )
-from app.db.models import ApiKey, User
+from app.db.models import ActionHistory, ApiKey, User
 from app.domain.access import ROLE_PERMISSIONS, SERVICE_SCOPES, Actor, Principal
 from app.domain.enums import ActorType, AuditAction
 from app.services.audit import record_action
 
 _AUTH_ACTOR = Actor(ActorType.SYSTEM, "autenticacao")
+
+# Depois disto, a conta não entra nem com a senha certa, até a janela passar. Protege contra
+# adivinhar a senha; o custo é que alguém pode bloquear a conta de outro de propósito.
+MAX_WRONG_PASSWORDS = 5
+LOCKOUT_WINDOW = timedelta(minutes=15)
+
+
+def _locked(connection: Connection, code: str) -> bool:
+    """Conta na própria trilha de auditoria: vale entre processos e reinícios, sem tabela nova."""
+    recent = connection.execute(
+        select(func.count()).where(
+            ActionHistory.action == AuditAction.LOGIN_FAILED.value,
+            ActionHistory.entity_id == code,
+            ActionHistory.details["reason"].astext == "wrong_password",
+            ActionHistory.occurred_at > func.now() - LOCKOUT_WINDOW,
+        )
+    ).scalar_one()
+    return recent >= MAX_WRONG_PASSWORDS
 
 
 def login(engine: Engine, settings: Settings, email: str, password: str) -> str | None:
@@ -26,12 +46,16 @@ def login(engine: Engine, settings: Settings, email: str, password: str) -> str 
                 User.email == email.strip().lower()
             )
         ).first()
+        locked = user is not None and _locked(connection, user.code)
 
-    # Roda até para quem não existe e para quem está inativo: tempo igual em todos os casos.
+    # Roda até para quem não existe, para quem está inativo e para a conta bloqueada: tempo igual
+    # em todos os casos, e a resposta também. Só a auditoria diz qual foi o motivo.
     password_ok = verify_password(user.password_hash if user else None, password)
 
     if user is None:
         failure = "unknown_user"
+    elif locked:
+        failure = "locked"
     elif not password_ok:
         failure = "wrong_password"
     elif not user.is_active:

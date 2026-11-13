@@ -12,6 +12,7 @@ from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from app.api import api_keys, approvals, auth, dashboard, health, requests
 from app.api.access import enforce_access
 from app.core.config import Settings
+from app.core.limits import BodySizeLimit
 from app.db.session import build_engine
 
 logger = logging.getLogger(__name__)
@@ -66,6 +67,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.engine = engine
     app.state.settings = resolved
+    # O mais externo de todos: o corpo grande é recusado antes de qualquer leitura.
+    app.add_middleware(BodySizeLimit)
     app.add_exception_handler(RequestValidationError, _validation_error)
     for error in (OperationalError, InterfaceError, PoolTimeoutError):
         app.add_exception_handler(error, _database_unavailable)

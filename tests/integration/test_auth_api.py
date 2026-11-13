@@ -232,7 +232,8 @@ def test_toda_falha_de_login_responde_igual(client: TestClient) -> None:
 )
 def test_login_com_corpo_hostil_e_recusado_sem_ecoar(client: TestClient, corpo: dict) -> None:
     resposta = client.post(LOGIN, json=corpo)
-    assert resposta.status_code == 422
+    # Os de 200 KB nem chegam à validação: o limite do corpo recusa antes (413).
+    assert resposta.status_code == (413 if len(str(corpo)) > 100_000 else 422)
     assert "segredo" not in resposta.text
     assert len(resposta.content) < 2000
 

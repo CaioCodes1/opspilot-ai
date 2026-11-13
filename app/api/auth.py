@@ -8,6 +8,7 @@ from app.api.access import CurrentPrincipal, authenticated, public
 from app.api.deps import get_engine, get_settings
 from app.core.config import Settings
 from app.core.inputs import SafeInput
+from app.core.security import PasswordCheckBusyError
 from app.domain.enums import ActorType, Permission, UserRole
 from app.services import auth as auth_service
 
@@ -41,7 +42,15 @@ def login(
     settings: Annotated[Settings, Depends(get_settings)],
     response: Response,
 ) -> TokenResponse:
-    token = auth_service.login(engine, settings, body.email, body.password.get_secret_value())
+    try:
+        token = auth_service.login(engine, settings, body.email, body.password.get_secret_value())
+    except PasswordCheckBusyError:
+        # Fila de verificações cheia: é a máquina se protegendo, não uma senha errada.
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="muitas tentativas de login agora; tente de novo em instantes",
+            headers={"Retry-After": "5"},
+        ) from None
     if token is None:
         # A mesma resposta para e-mail inexistente, senha errada e usuário inativo.
         raise HTTPException(

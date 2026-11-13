@@ -41,6 +41,7 @@ def _request(
         API_URL + path, data=data, method=method, headers=headers
     )
     try:
+        # nosemgrep: dynamic-urllib-use-detected - o esquema é conferido acima (http/https)
         with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:  # noqa: S310
             return json.loads(response.read())
     except urllib.error.HTTPError as error:

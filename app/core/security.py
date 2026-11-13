@@ -3,6 +3,7 @@
 import hashlib
 import re
 import secrets
+import threading
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
@@ -17,6 +18,11 @@ _hasher = PasswordHasher()
 # Quem pede um e-mail inexistente gasta o mesmo tempo de quem erra a senha: sem isto, o
 # tempo de resposta diria quais e-mails têm conta.
 _DUMMY_HASH = _hasher.hash(secrets.token_urlsafe(32))
+# Quantas verificações rodam ao mesmo tempo, por processo. Cada uma reserva 64 MiB: sem teto, uma
+# rajada de logins esgota a memória da máquina antes de qualquer limite por conta fazer efeito.
+MAX_CONCURRENT_PASSWORD_CHECKS = 2
+PASSWORD_CHECK_WAIT_SECONDS = 10
+_password_checks = threading.BoundedSemaphore(MAX_CONCURRENT_PASSWORD_CHECKS)
 
 JWT_ALGORITHM = "HS256"
 _JWT_ISSUER = "opspilot"
@@ -34,12 +40,20 @@ def hash_password(password: str) -> str:
     return _hasher.hash(password)
 
 
+class PasswordCheckBusyError(Exception):
+    """Verificações demais na fila. Quem chama responde 503: não é erro de senha."""
+
+
 def verify_password(stored_hash: str | None, password: str) -> bool:
     """`None` é o usuário que não existe: a verificação roda do mesmo jeito e dá `False`."""
+    if not _password_checks.acquire(timeout=PASSWORD_CHECK_WAIT_SECONDS):
+        raise PasswordCheckBusyError
     try:
         verified = _hasher.verify(stored_hash or _DUMMY_HASH, password)
     except (Argon2Error, InvalidHashError):
         return False
+    finally:
+        _password_checks.release()
     return verified and stored_hash is not None
 
 

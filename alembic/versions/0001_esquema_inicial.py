@@ -92,6 +92,7 @@ def _enum(name: str, *, nullable: bool = False, default: str | None = None) -> s
         name,
         sa.String(32),
         nullable=nullable,
+        # nosemgrep: avoid-sqlalchemy-text - `default` vem só das constantes desta migração
         server_default=sa.text(f"'{default}'") if default else None,
     )
 

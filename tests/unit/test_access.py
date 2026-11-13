@@ -140,8 +140,9 @@ def test_erro_de_validacao_nao_devolve_a_entrada() -> None:
 
 
 def test_nome_de_campo_gigante_nao_volta_inteiro_na_resposta() -> None:
+    # 30 mil caracteres: grande, mas dentro do limite do corpo, para a validação rodar de verdade.
     resposta = TestClient(_app()).post(
-        "/v1/auth/login", json={"a" * 200_000: 1, "email": "a@b.example", "password": "x"}
+        "/v1/auth/login", json={"a" * 30_000: 1, "email": "a@b.example", "password": "x"}
     )
     assert resposta.status_code == 422
     assert len(resposta.content) < 2000
