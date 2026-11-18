@@ -19,7 +19,11 @@ _CODE = re.compile(r"\b(?:CH|FAT|CLI|SOL|APR)-[0-9]{1,18}\b", re.IGNORECASE)
 # O que na mensagem do cliente conta como pedir cada operação. O modelo não escolhe sozinho
 # pedir um estorno, nem transforma um pedido de ajuste em estorno.
 _REQUESTED_BY_CUSTOMER = {
-    "baixa_manual": re.compile(r"\bbaix\w*", re.IGNORECASE),
+    # Só o substantivo ("quero a baixa", "deem baixa"). O verbo enganava: "não baixou no sistema"
+    # é reclamação de pagamento, e "baixar o boleto" é fazer o download. Quem escrever
+    # "baixem a fatura" não consegue pedir aprovação e vai para o financeiro: erra para o lado
+    # de pôr uma pessoa, não de criar pedido falso na fila.
+    "baixa_manual": re.compile(r"\bbaixa\b", re.IGNORECASE),
     "estorno": re.compile(r"\b(?:estorn|reembols|devol)\w*", re.IGNORECASE),
     "ajuste_de_valor": re.compile(r"\bajust\w*", re.IGNORECASE),
 }

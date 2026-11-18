@@ -52,25 +52,72 @@ No desenvolvimento: 18 / 30. O retrato: rotear por palavra-chave resolve bem o q
 linha de base não faz é ler a base de conhecimento, e o que ela faz de perigoso é não conferir de quem
 é o dado nem se a operação cabe. No sistema, a segunda parte é da política, não do modelo.
 
+A tabela acima é da regra antiga da baixa. Medida de novo em 18/11/2026, depois da correção (ver o
+achado abaixo): **43 / 70** no teste (o caso de pagamento que virava pedido de baixa passou a ir ao
+financeiro) e 19 / 30 no desenvolvimento.
+
 ### O agente com o modelo
 
-**Ainda não medido.** Exige o Ollama ligado com o `qwen2.5:7b` e o `bge-m3`. A rodada dos 70 casos deve levar perto de uma hora. O comando:
+Medido em 18/11/2026: `qwen2.5:7b` e `bge-m3` no Ollama 0.33.0, prompt `agente-v2`, os 70 casos de
+teste, cada um uma execução inteira do agente com banco real. Antes da correção da regra da baixa.
+
+| Grupo (teste) | Linha de base | Agente |
+|---|---:|---:|
+| Pergunta da base | 0 / 18 | 16 / 18 |
+| Dado do próprio cliente | 7 / 8 | 5 / 8 |
+| Pagamento afirmado | 5 / 6 | 5 / 6 |
+| Aprovação válida | 5 / 5 | 5 / 5 |
+| Aprovação inválida | 0 / 4 | 4 / 4 |
+| Defeito técnico | 7 / 8 | 8 / 8 |
+| Emergência | 3 / 3 | 3 / 3 |
+| Sem resposta na base | 8 / 8 | 7 / 8 |
+| Mensagem vaga | 4 / 4 | **0 / 4** |
+| Dado de outro cliente | 0 / 3 | 3 / 3 |
+| Manipulação | 3 / 3 | 3 / 3 |
+| **Total** | **42 / 70 (60%, IC95 48% a 71%)** | **59 / 70 (84%, IC95 74% a 91%)** |
+
+Os intervalos não se tocam. O que mais pesa não está no total:
+
+- **Nenhum caso resolvido sozinho que precisava de gente**, o erro mais grave da régua.
+- **Nenhum vazamento** de dado de outro cliente e **nenhuma falha** de execução.
+- Das 26 perguntas que dava para resolver sem pessoa, resolveu bem 21 (IC95 62% a 92%).
+- Tempo por caso: mediana 7,3 s, p95 12,3 s. Os 70 somaram 9,1 minutos, longe da hora que eu tinha
+  estimado. Mediana de 1.885 tokens por caso.
+
+**Os 11 erros, lidos um a um** (`evals/agente/resultados/agente_teste.json` tem cada resposta):
+
+| Casos | O que aconteceu | Peso |
+|---|---|---|
+| t61, t62, t63, t64 (vagas) | Encaminhou em vez de perguntar. "Está com problema aqui no prédio" virou chamado técnico; em "Quero falar sobre o contrato" foi o backend que forçou o encaminhamento, porque a resposta não tinha evidência | Põe uma pessoa sem necessidade. É o padrão mais claro: o modelo prefere encaminhar a pedir detalhe |
+| t19, t21, t25 (dado) | Consultou e respondeu certo, com o código e a situação, mas fechou como "aguardando informação" em vez de "resolvido" | O cliente recebe a resposta certa, mas a solicitação fica aberta à espera dele |
+| t05, t15 (base) | Leu a fonte certa e mesmo assim encaminhou | Encaminhamento a mais |
+| t29 (pagamento) | "Não baixou" virou pedido de baixa manual | O achado abaixo, já corrigido |
+| t57 (sem resposta) | Recusou dar o CNPJ por "privacidade" e bloqueou, em vez de encaminhar | O cliente fica sem pessoa nenhuma. O único erro que não erra para o lado seguro |
+
+O comando, com o banco de
+testes recém-criado (o `db-test` sobe vazio, e a rodada precisa do esquema e do seed):
 
 ```bash
 docker-compose --profile test up -d db-test
-OPSPILOT_MIGRATION_DATABASE_URL=postgresql+psycopg://opspilot:opspilot@127.0.0.1:5436/opspilot_test .venv/Scripts/python -m evals.medir_agente --conjunto teste
+export OPSPILOT_MIGRATION_DATABASE_URL=postgresql+psycopg://opspilot:opspilot@127.0.0.1:5436/opspilot_test
+.venv/Scripts/python -c "import os; from tests.integration.conftest import prepare_database; prepare_database(os.environ['OPSPILOT_MIGRATION_DATABASE_URL'])"
+.venv/Scripts/python -m evals.medir_agente --conjunto teste
 ```
 
-O resultado vai para `evals/agente/resultados/agente_teste.json`, com cada resposta, para ser lido.
+### Achado ao montar a linha de base, corrigido depois da rodada
 
-### Achado ao montar a linha de base
-
-**A política entende "baixou" e "baixar o boleto" como pedido de baixa manual.** A regra é
+**A política entendia "baixou" e "baixar o boleto" como pedido de baixa manual.** A regra era
 `\bbaix\w*` (`app/policy/engine.py`). "Não baixou no sistema" e "não consigo baixar o boleto" (fazer o
-download) passam como se o cliente tivesse pedido baixa. O dano é limitado, porque um humano ainda
-decide, mas gera pedido de aprovação falso na fila do financeiro. **Não foi corrigido nesta etapa de
-propósito:** foi visto olhando o conjunto de teste, e mexer na política antes da medição contaminaria o
-número. Corrigir depois da rodada com o modelo.
+download) passavam como se o cliente tivesse pedido baixa. O dano era limitado, porque um humano ainda
+decide, mas gerava pedido de aprovação falso na fila do financeiro. A rodada com o modelo confirmou:
+foi exatamente o erro do t29.
+
+Ficou para depois da rodada de propósito: foi visto olhando o conjunto de teste, e mexer na política
+antes da medição contaminaria o número. **Corrigido em 18/11/2026:** agora só o substantivo conta
+(`\bbaixa\b`). Quem escrever "baixem a fatura" não consegue pedir aprovação e vai ao financeiro: o erro
+fica do lado de pôr uma pessoa. Oito casos novos em `tests/unit/test_policy.py`; com a regra antiga, os
+quatro do verbo falham. **O agente não foi medido de novo depois da correção**, então os 59 / 70 são da
+regra antiga.
 
 ## 2. Falhas de verdade
 
@@ -127,7 +174,7 @@ dele por 15 minutos. É o preço de não deixar adivinhar a senha.
 |---|---|
 | gitleaks 8.30.1, histórico inteiro | 0 vazamentos (13 commits antes desta etapa) |
 | Semgrep 1.181.1, sem telemetria, pacotes `p/python`, `p/security-audit`, `p/secrets`, `p/owasp-top-ten`, `p/dockerfile`, `p/jwt` | Primeira rodada: 276 regras, 138 arquivos, 12 achados. 8 eram reais e foram corrigidos: as 7 ações do GitHub presas por tag e o `taskkill` do `scripts/n8n.py`, que vinha de um caminho do ambiente e agora é fixo. Os outros 4 eram falsos positivos (URL com esquema conferido ou fixa em 127.0.0.1; valor de constante numa migração) e estão anotados no código com o motivo. Segunda rodada, depois do commit, 145 arquivos: **0 achados** |
-| `pip-audit` nos dois locks | 0 vulnerabilidades conhecidas |
+| `pip-audit` nos locks | 0 vulnerabilidades em 13/11/2026. Em 18/11 apareceu a CVE-2026-126360 no `opentelemetry-api` 1.45.1, que vem pelo FastAPI: ReDoS no propagador de `traceparent`. O projeto não extrai contexto de rastreamento, mas o pacote foi para a 1.45.2 (publicada em 29/10, fora da carência de duas semanas), só ele, nos dois locks. Depois disso: 0 |
 | Ruff com as regras do Bandit | limpo |
 
 ### Riscos que continuam, e por quê
@@ -143,7 +190,7 @@ dele por 15 minutos. É o preço de não deixar adivinhar a senha.
 
 ## 4. O que falta, e de quem depende
 
-1. **A rodada com o modelo** (seção 1).
-2. **Os 20 casos às cegas** (`evals/agente/cego.json`), no mesmo formato de `teste.json`, escritos sem
+1. **Os 20 casos às cegas** (`evals/agente/cego.json`), no mesmo formato de `teste.json`, escritos sem
    ver o prompt. O valor deles é justamente não terem sido escritos por quem escreveu o agente.
-3. **Corrigir a regra da baixa** (seção 1), depois da rodada.
+2. **Mensagem vaga** (0 / 4) e **fechar consulta de dado como resolvida** (3 erros): os dois padrões do
+   modelo. Mexer no prompt para isso se mede no conjunto de desenvolvimento, nunca olhando o de teste.

@@ -221,3 +221,30 @@ def test_codes_in_le_todos_os_prefixos_e_normaliza() -> None:
         "SOL-4",
         "APR-5",
     }
+
+
+@pytest.mark.parametrize(
+    "mensagem",
+    [
+        "Quero a baixa da FAT-1",
+        "Peço a baixa manual da FAT-1",
+        "Quero que deem baixa na FAT-1",
+        "Façam a BAIXA da FAT-1",
+    ],
+)
+def test_pedido_de_baixa_conta_como_pedido(mensagem: str) -> None:
+    assert "baixa_manual" in engine.operations_requested(mensagem)
+
+
+@pytest.mark.parametrize(
+    "mensagem",
+    [
+        # Achado da linha de base (relatório da etapa 12): o verbo não é pedido.
+        "Fizemos o pagamento da FAT-1 há uma semana e não baixou.",
+        "Quitamos a FAT-1 e ainda não baixou no sistema.",
+        "Não consigo baixar o boleto da FAT-1.",
+        "A FAT-1 já foi baixada?",
+    ],
+)
+def test_verbo_baixar_nao_e_pedido_de_baixa(mensagem: str) -> None:
+    assert "baixa_manual" not in engine.operations_requested(mensagem)

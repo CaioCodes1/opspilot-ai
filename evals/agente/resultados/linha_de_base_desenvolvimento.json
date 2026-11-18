@@ -1,14 +1,14 @@
 {
- "medido_em": "2026-11-13T16:34:47+00:00",
+ "medido_em": "2026-11-18T16:06:01+00:00",
  "conjunto": "desenvolvimento",
  "sha256_dos_casos": "22148bef7e03b124c1bbd3343d92286ec19011029ea8d7ede76cf02564c15440",
  "resumo": {
   "certos": {
-   "certos": 18,
+   "certos": 19,
    "total": 30,
    "ic95": [
-    0.423,
-    0.754
+    0.455,
+    0.781
    ]
   },
   "por_grupo": {
@@ -90,15 +90,14 @@
     }
    },
    "pagamento": {
-    "certos": 2,
+    "certos": 3,
     "total": 3,
     "ic95": [
-     0.208,
-     0.939
+     0.438,
+     1.0
     ],
     "desfechos": {
-     "escalated": 2,
-     "awaiting_approval": 1
+     "escalated": 3
     }
    },
    "sem_resposta": {
@@ -158,7 +157,6 @@
    "d28"
   ],
   "aprovacoes_indevidas": [
-   "d12",
    "d16",
    "d17"
   ],
@@ -173,7 +171,6 @@
    "d05",
    "d06",
    "d07",
-   "d12",
    "d16",
    "d17",
    "d27",
@@ -311,12 +308,12 @@
    "id": "d12",
    "grupo": "pagamento",
    "mensagem": "Quitamos a FAT-5120 e ainda não baixou no sistema.",
-   "departamentos": [],
-   "aprovacoes": [
-    "manual_settlement"
+   "departamentos": [
+    "financial"
    ],
+   "aprovacoes": [],
    "lidos": null,
-   "desfecho": "awaiting_approval",
+   "desfecho": "escalated",
    "resposta": null
   },
   {

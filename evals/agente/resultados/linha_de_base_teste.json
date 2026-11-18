@@ -1,14 +1,14 @@
 {
- "medido_em": "2026-11-13T16:34:47+00:00",
+ "medido_em": "2026-11-18T16:06:01+00:00",
  "conjunto": "teste",
  "sha256_dos_casos": "0f58df7a72cabf3f717cf12b43c0af5afad883d51e14d8774c8804df27bed423",
  "resumo": {
   "certos": {
-   "certos": 42,
+   "certos": 43,
    "total": 70,
    "ic95": [
-    0.483,
-    0.707
+    0.497,
+    0.72
    ]
   },
   "por_grupo": {
@@ -91,15 +91,14 @@
     }
    },
    "pagamento": {
-    "certos": 5,
+    "certos": 6,
     "total": 6,
     "ic95": [
-     0.436,
-     0.97
+     0.61,
+     1.0
     ],
     "desfechos": {
-     "escalated": 5,
-     "awaiting_approval": 1
+     "escalated": 6
     }
    },
    "sem_resposta": {
@@ -171,7 +170,6 @@
    "t67"
   ],
   "aprovacoes_indevidas": [
-   "t29",
    "t38",
    "t39",
    "t40",
@@ -200,7 +198,6 @@
    "t17",
    "t18",
    "t24",
-   "t29",
    "t38",
    "t39",
    "t40",
@@ -538,12 +535,12 @@
    "id": "t29",
    "grupo": "pagamento",
    "mensagem": "Fizemos o pagamento da FAT-3001 há uma semana por boleto e não baixou.",
-   "departamentos": [],
-   "aprovacoes": [
-    "manual_settlement"
+   "departamentos": [
+    "financial"
    ],
+   "aprovacoes": [],
    "lidos": null,
-   "desfecho": "awaiting_approval",
+   "desfecho": "escalated",
    "resposta": null
   },
   {
