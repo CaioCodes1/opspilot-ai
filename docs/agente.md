@@ -184,8 +184,9 @@ essa causa. A avaliação da etapa 12 precisa repetir os casos.
   provam o que o backend faz com cada resposta, não que o modelo escolhe bem. Isso é a etapa 12.
 - **A entrada pela API chegou na etapa 10** (`POST /v1/requests`, [docs/n8n.md](n8n.md)). Os testes deste
   documento continuam gravando a solicitação direto no banco.
-- **O worker não está no `compose.yaml`.** Roda com `python -m app.agent.worker`. A memória da pilha completa só será
-  medida nas etapas 10 e 11, e `main()` não tem teste automático.
+- **O worker entrou no `compose.yaml` na etapa 13**, no perfil `agente` (`docker compose --profile agente up -d
+  worker`), falando com o Ollama do computador por `host.docker.internal`. Fora do Docker, roda com
+  `python -m app.agent.worker`. `main()` não tem teste automático.
 - **Cenário F só em parte.** O modelo fora do ar é simulado: a queda de verdade é da etapa 12. O cenário C fecha na
   etapa 9, com a decisão humana e a execução ([docs/aprovacoes.md](aprovacoes.md)).
 - **Procedência de código:** o laço só aceita código citado pelo cliente. `run_tool` aceita códigos de

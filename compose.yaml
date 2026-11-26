@@ -5,6 +5,8 @@
 #   docker compose up -d --build                  # banco, migrações, API e painel (8501)
 #   docker compose run --rm migrate python -m app.db.seed   # dados fictícios
 #   docker compose run --rm migrate python -m app.db.demo_users   # usuários; mostra as senhas
+#   docker compose run --rm migrate python -m app.knowledge.ingest   # base de conhecimento (Ollama)
+#   docker compose --profile agente up -d worker  # o agente (Ollama ligado no computador)
 #   docker compose --profile test up -d db-test   # banco descartável dos testes
 #   docker compose --profile n8n up -d mailpit    # caixa de e-mail falsa dos avisos do n8n
 #
@@ -76,9 +78,37 @@ services:
       OPSPILOT_ENVIRONMENT: ${OPSPILOT_ENVIRONMENT:-development}
       OPSPILOT_MIGRATION_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-opspilot}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@db:5432/${POSTGRES_DB:-opspilot}
       OPSPILOT_APP_DB_PASSWORD: ${OPSPILOT_APP_DB_PASSWORD:?defina OPSPILOT_APP_DB_PASSWORD no .env}
+      # Só a ingestão da base usa: `docker compose run --rm migrate python -m app.knowledge.ingest`.
+      OPSPILOT_OLLAMA_URL: ${OLLAMA_URL_FOR_CONTAINERS:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      disable: true
     depends_on:
       db:
         condition: service_healthy
+
+  # O agente. Fica num perfil à parte porque precisa do Ollama ligado no computador: sem ele,
+  # toda solicitação terminaria em `failed`. Mesmo papel sem superusuário da API, e nenhum
+  # segredo de JWT, que ele não usa.
+  worker:
+    build: .
+    image: opspilot:local
+    profiles: [agente]
+    restart: unless-stopped
+    command: ["python", "-m", "app.agent.worker"]
+    environment:
+      OPSPILOT_ENVIRONMENT: ${OPSPILOT_ENVIRONMENT:-development}
+      OPSPILOT_DATABASE_URL: postgresql+psycopg://opspilot_app:${OPSPILOT_APP_DB_PASSWORD:?defina OPSPILOT_APP_DB_PASSWORD no .env}@db:5432/${POSTGRES_DB:-opspilot}
+      OPSPILOT_OLLAMA_URL: ${OLLAMA_URL_FOR_CONTAINERS:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # O HEALTHCHECK da imagem pergunta à API na porta 8000, que o worker não abre.
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
   api:
     build: .

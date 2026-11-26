@@ -45,6 +45,9 @@ COPY --from=builder /opt/venv /opt/venv
 COPY --chown=opspilot:opspilot alembic.ini ./
 COPY --chown=opspilot:opspilot alembic ./alembic
 COPY --chown=opspilot:opspilot app ./app
+# A base de conhecimento entra para a ingestão rodar no serviço `migrate`, o único com a credencial
+# de dono. Fica do root: o usuário do contêiner lê, mas não altera o texto que o agente vai citar.
+COPY base_de_conhecimento ./base_de_conhecimento
 
 USER opspilot
 EXPOSE 8000
