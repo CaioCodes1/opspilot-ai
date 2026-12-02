@@ -177,6 +177,22 @@ dele por 15 minutos. É o preço de não deixar adivinhar a senha.
 | `pip-audit` nos locks | 0 vulnerabilidades em 13/11/2026. Em 18/11 apareceu a CVE-2026-126360 no `opentelemetry-api` 1.45.1, que vem pelo FastAPI: ReDoS no propagador de `traceparent`. O projeto não extrai contexto de rastreamento, mas o pacote foi para a 1.45.2 (publicada em 29/10, fora da carência de duas semanas), só ele, nos dois locks. Depois disso: 0 |
 | Ruff com as regras do Bandit | limpo |
 
+### Rodada antes de publicar (26/11 e 02/12/2026)
+
+Depois da etapa 13, com o código que vai para o GitHub:
+
+| Verificação | Resultado |
+|---|---|
+| gitleaks 8.30.1, histórico inteiro | 18 commits, 0 vazamentos |
+| Busca no histórico por chaves (AWS, GitHub, OpenAI, Groq, JWT, chave privada) | 0. O único arquivo de configuração que já entrou no Git é o `.env.example` |
+| Semgrep 1.181.1, os mesmos seis pacotes | 155 arquivos, 0 achados |
+| SHAs das ações do CI, conferidos na API do GitHub | `checkout` e `setup-python` batem com as tags v4 e v5. O `trivy-action` aponta para a tag anotada v0.36.0, de 22/04/2026, posterior às tags sequestradas em março |
+| Trivy 0.70.0, com o critério do CI (alta ou crítica, com correção), nas duas imagens reconstruídas sem cache | **0** nas duas. As bibliotecas Python não têm nenhuma vulnerabilidade, de qualquer severidade |
+| Trivy sem filtro | 94 altas e 2 críticas, todas nos pacotes do Debian 12 e nenhuma com correção publicada (ver os riscos abaixo) |
+| `pytest -m ollama`, com o modelo de verdade | 35 de 35: 25 de contrato e 10 do agente |
+| `scripts/n8n.py --testes`, com o n8n 2.43.5 de verdade | 6 de 6 |
+| Portão (`verificar.sh`) | 1.303 testes, 99% de cobertura, 0 vulnerabilidades nos locks |
+
 ### Riscos que continuam, e por quê
 
 | Risco | Por que não foi fechado |
@@ -186,7 +202,7 @@ dele por 15 minutos. É o preço de não deixar adivinhar a senha.
 | **A consulta do n8n pede só os códigos do cliente e da solicitação**, que são sequenciais | Não é autenticação. Num sistema real, o aviso levaria um link com token |
 | **Banco travado prende a requisição** | Ver a seção 2 |
 | **Ações do GitHub numa versão antiga** (v4 e v5; já existem v7) | Atualizar é outra decisão, com teste do CI. O CI nunca rodou: o projeto não tem remoto |
-| **Trivy nas imagens** | Está no CI, que nunca rodou. Não foi rodado localmente |
+| **Vulnerabilidades sem correção na base Debian 12** (94 altas e 2 críticas, as mesmas nas duas imagens) | Não há versão corrigida para instalar: o Debian marcou as do Kerberos, do util-linux e do sqlite como `affected` e a do zlib como `will_not_fix`, porque o defeito é no minizip, que o pacote não traz. A aplicação não usa sqlite. Trocar a base para o Debian 13 é o caminho para reduzir, e precisa ser medido |
 
 ## 4. O que falta, e de quem depende
 
