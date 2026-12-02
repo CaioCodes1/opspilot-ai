@@ -192,6 +192,7 @@ Depois da etapa 13, com o código que vai para o GitHub:
 | `pytest -m ollama`, com o modelo de verdade | 35 de 35: 25 de contrato e 10 do agente |
 | `scripts/n8n.py --testes`, com o n8n 2.43.5 de verdade | 6 de 6 |
 | Portão (`verificar.sh`) | 1.303 testes, 99% de cobertura, 0 vulnerabilidades nos locks |
+| CI no GitHub, primeira execução (02/12/2026) | Os 4 jobs verdes: lint e tipos, 1.303 testes com 99%, varredura de segurança e imagem Docker com o Trivy |
 
 ### Riscos que continuam, e por quê
 
@@ -201,7 +202,7 @@ Depois da etapa 13, com o código que vai para o GitHub:
 | **Chave do n8n cria solicitação em nome de qualquer cliente** | A chave é da integração. Uma chave por cliente não combina com um n8n que atende todos ([n8n.md](n8n.md)) |
 | **A consulta do n8n pede só os códigos do cliente e da solicitação**, que são sequenciais | Não é autenticação. Num sistema real, o aviso levaria um link com token |
 | **Banco travado prende a requisição** | Ver a seção 2 |
-| **Ações do GitHub numa versão antiga** (v4 e v5; já existem v7) | Atualizar é outra decisão, com teste do CI. O CI nunca rodou: o projeto não tem remoto |
+| **Ações do GitHub numa versão antiga** (v4 e v5; já existem v7) | Atualizar é outra decisão, com teste do CI |
 | **Vulnerabilidades sem correção na base Debian 12** (94 altas e 2 críticas, as mesmas nas duas imagens) | Não há versão corrigida para instalar: o Debian marcou as do Kerberos, do util-linux e do sqlite como `affected` e a do zlib como `will_not_fix`, porque o defeito é no minizip, que o pacote não traz. A aplicação não usa sqlite. Trocar a base para o Debian 13 é o caminho para reduzir, e precisa ser medido |
 
 ## 4. O que falta, e de quem depende

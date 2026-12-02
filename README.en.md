@@ -217,7 +217,6 @@ Detailed in section 3 of the [report](docs/relatorio.md). The main ones:
   (`docker pause`) does not, because the driver has no read timeout.
 - **The evaluation cases were written by the agent's author.** That makes the number optimistic. A round
   with cases written by someone else is still missing.
-- **CI has never run**: the repository has not been published yet.
 
 ## License
 

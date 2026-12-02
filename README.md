@@ -232,7 +232,6 @@ Estão detalhados na seção 3 do [relatório](docs/relatorio.md). Os principais
   não, porque o driver não tem prazo de leitura.
 - **Os casos de avaliação foram escritos por quem escreveu o agente.** Isso deixa o número otimista. Uma
   rodada com casos escritos por outra pessoa ainda falta.
-- **O CI nunca rodou**: o repositório ainda não foi publicado.
 
 ## Como atualizar dependências
 
