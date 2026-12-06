@@ -131,6 +131,19 @@ proxy de conexões com prazo de consulta (PgBouncer com `query_timeout`) ou um d
 
 O `trivy-action` do CI aponta para a tag anotada v0.36.0, posterior às tags sequestradas em março de 2026.
 
+### A imagem base
+
+As duas imagens usam `python:3.12-slim-trixie` (Debian 13). Trivy 0.70.0 sem o filtro de correção, alta e crítica,
+nas mesmas imagens construídas sobre as duas bases:
+
+| Base | CVEs distintos | Altas, contando por pacote | Críticas | Com correção publicada |
+|---|---:|---:|---:|---:|
+| Debian 12 (`slim-bookworm`) | 27 | 78 | 2 | 0 |
+| **Debian 13 (`slim-trixie`)** | **11** | **47** | **0** | 0 |
+
+Somem as 14 do Kerberos e as duas críticas (zlib e sqlite). API e painel dão o mesmo número, porque a diferença
+entre eles é só Python. Nenhuma biblioteca Python tem vulnerabilidade, de nenhuma severidade.
+
 ### Riscos que continuam
 
 | Risco | Por que não foi fechado |
@@ -140,7 +153,7 @@ O `trivy-action` do CI aponta para a tag anotada v0.36.0, posterior às tags seq
 | **A consulta do n8n pede só códigos sequenciais** | Não é autenticação. Num sistema real, o aviso levaria um link com token |
 | **Banco travado prende a requisição** | Seção 2 |
 | **Ações do GitHub em v4 e v5** (já existem v7) | Atualizar pede um teste do CI |
-| **Vulnerabilidades sem correção na base Debian 12** (Trivy sem filtro: 94 altas e 2 críticas) | Não há versão corrigida: o Debian marcou as do Kerberos, do util-linux e do sqlite como `affected` e a do zlib como `will_not_fix` (o defeito é no minizip, que o pacote não traz). A aplicação não usa sqlite. Trocar para o Debian 13 é o caminho, e precisa ser medido |
+| **11 CVEs altos sem correção na base Debian 13**, a maioria no util-linux e no sqlite | Não há versão corrigida para instalar: o Debian os marcou como `affected` ou `fix_deferred`. A aplicação não usa sqlite, e o `apt-get upgrade` do Dockerfile aplica a correção quando ela sair. Uma base sem distribuição (distroless) reduziria mais, ao custo de não ter shell para depurar |
 
 ## 4. O que falta
 
