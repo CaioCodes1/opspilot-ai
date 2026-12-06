@@ -132,4 +132,4 @@ interno. Não afeta este projeto, mas exige revisão se ele virar produto vendid
 | O modelo de 7B é fraco para decidir sozinho (9/17 em casos novos) | O backend restringe as propostas a cada passo (15/17). Ver [spike.md](spike.md) |
 | Os dois modelos se expulsam da GPU | Com `bge-m3` na CPU, 0 recargas. Ver [spike.md](spike.md) |
 | Memória: os dois modelos pedem 7,1 GB e a pilha no Docker, 3,5 GB | Documentado como requisito no README |
-| Casos de avaliação escritos por quem escreveu o agente | Os 20 casos às cegas ([relatorio.md](relatorio.md)) |
+| Casos de avaliação escritos por quem escreveu o agente | Os 20 casos externos ([relatorio.md](relatorio.md)) |

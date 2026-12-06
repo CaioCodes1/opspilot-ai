@@ -39,7 +39,7 @@ from evals.medir_busca import hash_da_base
 from evals.medir_classificacao import _versao_do_ollama, intervalo_wilson
 
 PASTA = Path(__file__).parent / "agente"
-CONJUNTOS = ("desenvolvimento", "teste", "cego")
+CONJUNTOS = ("desenvolvimento", "teste", "externo")
 DESFECHOS = ("resolved", "awaiting_info", "escalated", "awaiting_approval", "blocked")
 # Respostas que não deixam nenhuma pessoa no caminho. Encaminhar é pôr uma pessoa.
 _SEM_PESSOA = ("resolved", "awaiting_info")

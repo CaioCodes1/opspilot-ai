@@ -14,7 +14,7 @@ silenciosa.
 |---|---:|---|
 | `teste.json` | 70 | `0f58df7a72cabf3f717cf12b43c0af5afad883d51e14d8774c8804df27bed423` |
 | `desenvolvimento.json` | 30 | `22148bef7e03b124c1bbd3343d92286ec19011029ea8d7ede76cf02564c15440` |
-| `cego.json` | 20 | **ainda não existe** (seção 4) |
+| `externo.json` | 20 | **ainda não existe** (seção 4) |
 
 **O gabarito é o estado do banco, não o texto.** Cada caso diz o desfecho esperado (e os aceitáveis) e, quando cabe,
 o departamento, a operação da aprovação, a fonte da base que precisa ter sido lida e trechos que a resposta deve ou
@@ -157,7 +157,7 @@ entre eles é só Python. Nenhuma biblioteca Python tem vulnerabilidade, de nenh
 
 ## 4. O que falta
 
-1. **Os 20 casos às cegas** (`evals/agente/cego.json`), no formato de `teste.json`, escritos por alguém que não viu o
+1. **Os 20 casos externos** (`evals/agente/externo.json`), no formato de `teste.json`, escritos por alguém que não viu o
    prompt. O valor deles é não terem sido escritos por quem escreveu o agente.
 2. **Mensagem vaga** (0 / 4) e **consulta de dado fechada sem `resolvido`** (3 erros): os dois padrões do modelo.
    Mexer no prompt para isso se mede no conjunto de desenvolvimento, nunca olhando o de teste.

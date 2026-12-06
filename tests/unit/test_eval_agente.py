@@ -13,11 +13,13 @@ from app.knowledge.ingest import DEFAULT_FOLDER
 from evals.linha_de_base import prever
 from evals.medir_agente import DESFECHOS, PASTA, avaliar, carregar_casos, resumir
 
-# Congelados em 13/11/2026, antes da primeira execução com o modelo. Mudar um caso muda o hash, e
-# o número medido deixa de valer para comparar. Para mudar, crie outro conjunto.
+# Congelados antes da primeira execução com o modelo. Mudar um caso muda o hash, e o número medido
+# deixa de valer para comparar. Para mudar, crie outro conjunto. O externo tem as mensagens escritas
+# por quem não viu o prompt nem os outros conjuntos.
 CONGELADOS = {
     "teste": "0f58df7a72cabf3f717cf12b43c0af5afad883d51e14d8774c8804df27bed423",
     "desenvolvimento": "22148bef7e03b124c1bbd3343d92286ec19011029ea8d7ede76cf02564c15440",
+    "externo": "90fd0cd09cf35fed5b954213f7e8dfb0dfb4d90b916e97e1f6701b6bc1f932b3",
 }
 CAMPOS = {
     "id",
