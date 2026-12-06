@@ -79,8 +79,8 @@ O endereço e os modelos vêm do ambiente (`OPSPILOT_OLLAMA_URL`, `OPSPILOT_OLLA
 - **`financeiro` × `cobranca`:** o problema está no que foi **pago** (`financeiro`) ou no que foi **cobrado**
   (`cobranca`)? Isso está no prompt e nos casos. Fundir as duas ganharia só 3 acertos em 150 execuções (141 para 144)
   e tiraria do painel a diferença entre "pagamento não localizado" e "cobrança errada"; hoje as duas caem no mesmo
-  departamento e no mesmo aprovador. Ficam separadas até os casos externos dizerem se a fronteira é tão clara quanto
-  parece.
+  departamento e no mesmo aprovador. Ficam separadas; a fronteira foi escrita por quem escreveu os casos, então só uma
+  classificação medida com mensagens de fora diria se ela é tão clara quanto parece.
 
 ### O corte silencioso do Ollama
 

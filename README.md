@@ -105,6 +105,7 @@ junto, em [docs/relatorio.md](docs/relatorio.md).
 |---|---|---|
 | Agente inteiro, 70 casos de teste congelados por hash | **59/70** (84%, IC95 74% a 91%) | [relatorio.md](docs/relatorio.md) |
 | Linha de base só com regras, mesmos casos | 42/70 (60%, IC95 48% a 71%) | [relatorio.md](docs/relatorio.md) |
+| Agente em 20 mensagens escritas por quem não viu o prompt | **13/20** (65%, IC95 43% a 82%); linha de base 12/20 | [relatorio.md](docs/relatorio.md) |
 | Casos fechados sozinho que precisavam de pessoa | **0** de 70 | [relatorio.md](docs/relatorio.md) |
 | Dado de outro cliente na resposta | **0** de 70 | [relatorio.md](docs/relatorio.md) |
 | Escolha da ação, modelo solto contra restrito | 9/17 → 15/17 | [spike.md](docs/spike.md) |
@@ -246,8 +247,9 @@ Estão detalhados na seção 3 do [relatório](docs/relatorio.md). Os principais
   isso exige separar quem pede de quem aprova em credenciais e processos diferentes.
 - **Banco travado prende a requisição.** Banco parado responde 503 em segundos; travado (`docker pause`),
   não, porque o driver não tem prazo de leitura.
-- **Os casos de avaliação foram escritos por quem escreveu o agente.** Isso deixa o número otimista. Uma
-  rodada com casos escritos por outra pessoa ainda falta.
+- **Fora dos casos de casa, o agente acerta menos.** Em 20 mensagens escritas por quem não viu o prompt, caiu de
+  84% para 65%, quase sempre por encaminhar a uma pessoa o que podia responder. Continuou sem aprovação indevida e
+  sem dado de outro cliente.
 
 ## Como atualizar dependências
 

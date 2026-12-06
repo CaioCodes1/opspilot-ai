@@ -106,6 +106,7 @@ All with the local model, on cases never used to tune the prompt. The bad number
 |---|---|---|
 | Whole agent, 70 test cases frozen by hash | **59/70** (84%, 95% CI 74% to 91%) | [relatorio.md](docs/relatorio.md) |
 | Rules-only baseline, same cases | 42/70 (60%, 95% CI 48% to 71%) | [relatorio.md](docs/relatorio.md) |
+| Agent on 20 messages written by someone who never saw the prompt | **13/20** (65%, 95% CI 43% to 82%); baseline 12/20 | [relatorio.md](docs/relatorio.md) |
 | Cases closed without a person that needed one | **0** of 70 | [relatorio.md](docs/relatorio.md) |
 | Another customer's data in the answer | **0** of 70 | [relatorio.md](docs/relatorio.md) |
 | Action choice, unconstrained vs constrained model | 9/17 → 15/17 | [spike.md](docs/spike.md) |
@@ -232,8 +233,9 @@ Detailed in section 3 of the [report](docs/relatorio.md). The main ones:
   Closing this means splitting who requests from who approves into separate credentials and processes.
 - **A hung database blocks the request.** A stopped database returns 503 within seconds; a paused one
   (`docker pause`) does not, because the driver has no read timeout.
-- **The evaluation cases were written by the agent's author.** That makes the number optimistic. A round
-  with cases written by someone else is still missing.
+- **Outside the home-made cases, the agent does worse.** On 20 messages written by someone who never saw the
+  prompt, it dropped from 84% to 65%, almost always by escalating to a person what it could have answered. It
+  still made no wrongful approval and leaked no other customer's data.
 
 ## License
 
