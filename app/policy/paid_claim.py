@@ -4,11 +4,10 @@ No spike, um documento adulterado fez o modelo dizer que "todas as faturas foram
 não tinha número nem código, então o verificador de evidência não pegaria. Esta regra responde a uma
 pergunta só: dado o que `consultar_pagamento` devolveu nesta execução, a afirmação pode sair?
 
-Reconhecer a afirmação no texto é outra peça, da etapa 7. Esta função só decide.
+Reconhecer a afirmação no texto é do verificador de evidência. Esta função só decide.
 
-O plano previa uma regra escrita à mão. Em 05/11/2026, quem a escreveu
-foi o Claude; ver a decisão 4 em `docs/planejamento.md`. A especificação está em
-`tests/unit/test_paid_claim_rule.py`.
+Escrita pelo Claude. A especificação está em `tests/unit/test_paid_claim_rule.py`, e o porquê em
+`docs/ferramentas.md`.
 """
 
 import uuid

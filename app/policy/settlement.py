@@ -1,7 +1,7 @@
 """A regra da baixa manual: só vale para fatura do próprio cliente e que ainda esteja pendente.
 
-O plano previa esta regra escrita à mão. Em 04/11/2026, quem a escreveu
-foi o Claude; ver `docs/ferramentas.md`.
+Escrita pelo Claude. A especificação está em `tests/unit/test_settlement_rule.py`, e o porquê em
+`docs/ferramentas.md`.
 """
 
 import uuid

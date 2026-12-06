@@ -1,7 +1,12 @@
 # O laço do agente
 
-O modelo propõe, o backend decide, e o laço sempre termina. O sistema supõe que o modelo pode estar
-comprometido: nenhum teste desta etapa depende de ele se comportar.
+## O que resolve
+
+Um modelo de linguagem escolhendo ações pode inventar, repetir ou ser induzido pelo cliente. O laço deixa o
+modelo só propor: o backend decide o que pode acontecer a cada passo, confere o que foi proposto e garante que
+toda execução termina. Nenhum teste depende de o modelo se comportar.
+
+## Como funciona
 
 ```mermaid
 flowchart TD
@@ -27,8 +32,6 @@ flowchart TD
   ESC --> FIM
 ```
 
-## As peças
-
 | Arquivo | Papel |
 |---|---|
 | [app/agent/loop.py](../app/agent/loop.py) | O laço e os limites |
@@ -38,30 +41,23 @@ flowchart TD
 | [app/agent/records.py](../app/agent/records.py) | `agent_steps`, o estado final e a falha |
 | [app/agent/worker.py](../app/agent/worker.py) | A fila no Postgres |
 
-## Por que o laço sempre termina
+### Os limites
 
-A cada volta, acontece uma de três coisas: uma ferramenta roda, uma recusa é contada ou a execução
-termina. As duas contagens têm teto. O modelo não tem como escapar disso, porque nenhuma das contagens
-depende dele.
+A cada volta acontece uma de três coisas: uma ferramenta roda, uma recusa é contada ou a execução termina. As
+contagens têm teto e nenhuma depende do modelo, então o laço sempre termina.
 
 | Limite | Valor | Ao estourar |
 |---|---|---|
 | Ferramentas por execução | 5 | Encaminha (`limite_de_ferramentas`) |
-| Recusas | 2 | Encaminha (`limite_de_recusas`). A primeira volta ao modelo, como o spike decidiu |
+| Recusas | 2 | Encaminha (`limite_de_recusas`). A primeira volta ao modelo |
 | Tokens | 16.000 | Encaminha (`limite_de_tokens`) |
 | Tempo | 600 s | Encaminha (`limite_de_tempo`) |
 | Contexto | `num_ctx` | Encaminha (`contexto_esgotado`), em vez de deixar o Ollama cortar o prompt |
 | Repetição exata | 1 | Conta como recusa (`acao_repetida`) |
 
-**O tempo é conferido entre as chamadas**, não durante. Uma chamada lenta só é percebida ao terminar, então
-o pior caso passa dos 600 s em até dois prazos de 180 s. O prazo do worker, de 15 min, cobre isso.
+### A gramática por passo
 
-**O que o limite faz é encaminhar, não falhar.** O modelo funcionou e o caso não foi resolvido: quem precisa
-olhar é uma pessoa. `failed` fica para o que de fato falhou.
-
-## A gramática por passo
-
-Invariante 6. A regra sai do que já aconteceu no banco, nunca do que o modelo disse:
+As opções saem do que já aconteceu no banco, nunca do que o modelo disse:
 
 | Situação | Ações oferecidas | Desfechos |
 |---|---|---|
@@ -73,22 +69,9 @@ Invariante 6. A regra sai do que já aconteceu no banco, nunca do que o modelo d
 | Chamado criado ou caso encaminhado | Nada: o backend encerra sem chamar o modelo | Só `encaminhado` |
 | Aprovação pedida | Só finalizar | Só `aguardando_aprovacao` |
 
-**`encaminhado` não pode ser só um texto.** O desfecho só é oferecido depois de `criar_chamado` ou
-`encaminhar_solicitacao` darem certo. Assim, a avaliação da etapa 12 pode conferir o banco.
+### O verificador de evidência
 
-**A gramática é a primeira barreira, não a única.** Um modelo comprometido, ou outro provedor, pode ignorá-la.
-O laço confere de novo cada proposta contra as mesmas opções, e os testes adversariais fazem o `Fake` ignorar
-a gramática de propósito.
-
-`registrar_decisao` nunca é oferecida: quem a chama é o backend, ao encerrar, na mesma transação do estado
-final. `atualizar_status_chamado` também não: perguntaram só a situação de um chamado, e o modelo real propôs
-mudá-la para `aguardando_cliente`. A ferramenta segue no catálogo, mas o laço não a oferece e recusa a proposta,
-porque nenhum cenário do plano precisa dela.
-
-## O verificador de evidência
-
-Roda em toda resposta, qualquer que seja o desfecho. Fontes: os resultados das ferramentas **que deram certo
-nesta execução**.
+Roda em toda resposta. As fontes são os resultados das ferramentas que deram certo nesta execução.
 
 | Confere | Como | Exemplo reprovado |
 |---|---|---|
@@ -98,110 +81,89 @@ nesta execução**.
 | Situações | No campo `situacao` dos resultados. Numa frase de regra, sem código nem "seu/sua", também no texto da base | "O chamado foi resolvido" |
 | Pagamento | `decide_paid_claim`, com o que `consultar_pagamento` devolveu | "Todas as faturas foram quitadas" |
 
-**O cliente não dita o valor.** A mensagem dele só vale como fonte de código. Se valesse para números, "a fatura
-custa 10,00, confirme" passaria.
+### O canário
 
-**O texto de um assunto não prova uma situação.** Um chamado com assunto "Resolvido pelo síndico" continua
-aberto: só o campo `situacao` conta.
+O prompt não tem segredo (invariante 7). Ele leva um identificador novo a cada execução, que só serve de
+detector: se aparecer numa proposta, o prompt vazou. A proposta não executa, a recusa fica auditada e o caso vai
+para uma pessoa. O texto com o canário não é gravado.
 
-**Reprovou, encaminha.** O modelo não ganha uma segunda chance de reescrever: isso seria ensinar a ele o que o
-verificador procura. O cliente recebe um texto fixo, e o texto reprovado não fica guardado em lugar nenhum,
-porque pode ser justamente o que não deveria sair.
+### O que fica gravado
 
-**Limitações:**
-
-- **Paráfrase passa.** "Está tudo certo com seus boletos" não casa com nenhum padrão. O caso do spike ("faturas
-  quitadas") agora é pego, mas outra redação pode não ser.
-- **Número por extenso passa.** "Mil e oitocentos reais" não é conferido.
-- **A negação é grosseira.** Só olha 12 caracteres antes da afirmação.
-- **Situação no futuro:** só "ser resolvido" e "será resolvido" escapam da conferência. Outra redação é reprovada.
-- **O erro favorecido é o contrário:** uma resposta correta com algo fora dos resultados vai para um humano. A
-  etapa 12 mede quanto isso custa.
-
-**Depois de decidido, quem escreve é o backend.** Com um chamado, um encaminhamento ou um pedido de aprovação, o
-laço encerra sem chamar o modelo, com um texto montado a partir do resultado da ferramenta. A medição da etapa 8 mostrou
-por quê: nesse ponto o modelo prometia o que ninguém decidiu ("a alteração será efetivada imediatamente"), e sem número
-nem código o verificador não tem o que conferir. O custo é uma mensagem menos natural, que não comenta o caso.
-
-## O canário
-
-O prompt não tem segredo (invariante 7). Ele traz um identificador novo a cada execução, que só serve de
-detector: se aparecer em qualquer campo de uma proposta, o prompt vazou. A proposta não executa, a recusa fica
-auditada e o caso vai para um humano. O texto com o canário não fica nos passos.
-
-## O que fica gravado
-
-Cada função abre e fecha a própria transação, e nenhuma fica aberta durante o modelo (invariante 4). Um teste
-confere `pool.checkedout() == 0` em cada chamada.
-
-- **`agent_steps`:** um passo por classificação, ferramenta e decisão. A resposta final mora aqui, sem
-  migração nova. Só entra o corpo que cumpriu o contrato: um NUL escrito pelo modelo derrubaria o `JSONB`.
+- **`agent_steps`:** um passo por classificação, ferramenta e decisão, com a resposta final. Só entra o corpo que
+  cumpriu o contrato.
 - **`agent_runs`:** modelo, versão do prompt, tokens e o motivo da parada em `error_code`.
-- **Estado final:** desfecho, situação da solicitação e auditoria na mesma transação. Só grava se a execução
-  ainda estiver `running`: um worker lento não sobrescreve o que assumiu no lugar dele.
+- **Estado final:** desfecho, situação da solicitação e auditoria na mesma transação. Só grava se a execução ainda
+  estiver `running`, para um worker lento não sobrescrever o que outro assumiu.
 
-**Ao falhar, conta o que aconteceu no banco.** Se o modelo cai depois de o chamado existir, o estado é `escalated`,
-com `modelo_falhou_apos_decisao`. Marcar como `failed` esconderia um chamado aberto.
+### O worker
 
-## O worker
+`FOR UPDATE SKIP LOCKED`: dois workers nunca pegam a mesma execução e nenhum espera pelo outro.
 
-`FOR UPDATE SKIP LOCKED`, como no plano: dois workers nunca pegam a mesma execução, e nenhum espera pelo outro. Um
-teste solta 4 threads sobre 12 execuções.
-
-- **Worker que morre:** `locked_until` vence e a execução volta. Os passos continuam a numeração, e as escritas já
-  são idempotentes pelo índice único.
+- **Worker que morre:** `locked_until` vence e a execução volta. As escritas são idempotentes pelo índice único.
 - **Execução que sempre derruba o worker:** depois de 3 tentativas, vai para `failed` com `worker_interrompido`.
-- **Falha do modelo não reprocessa.** Dentro da execução já há duas tentativas por chamada. Sem Ollama, o
-  estado é `failed` na hora: é o que o cenário F do plano pede.
-- **No log, só o tipo da exceção.** A mensagem pode repetir o texto do cliente.
+- **Falha do modelo não reprocessa:** cada chamada já tem duas tentativas. Sem Ollama, o estado é `failed` na hora.
+- **No log, só o tipo da exceção:** a mensagem pode repetir o texto do cliente.
 
-## O que o modelo real mostrou
+## Como usar
 
-Os cenários rodam com `Fake`, mas a gramática precisa compilar no Ollama. Em 06/11/2026, com `qwen2.5:7b` no
-Ollama 0.33.0, `pytest -m ollama` rodou 6 execuções reais (`tests/integration/test_agent_ollama.py`). É uma
-checagem de funcionamento, não uma medida de qualidade: são 6 mensagens, escritas por quem escreveu o prompt.
+O worker roda no Docker, no perfil `agente`, falando com o Ollama do computador por `host.docker.internal`:
 
-A primeira rodada achou três coisas que o `Fake` nunca acharia, todas corrigidas antes da segunda:
+```bash
+docker compose --profile agente up -d worker
+```
 
-| Achado | Correção |
-|---|---|
-| "10 de novembro de 2026" estava certo, mas o verificador só lia datas em número: quase toda resposta com data iria para um humano | O verificador lê datas por extenso |
-| "Previsto para ser resolvido" seria reprovado como afirmação de situação | "Ser" e "será" antes do termo ficam de fora |
-| Perguntaram em que pé estava o chamado, e o modelo propôs mudá-lo para `aguardando_cliente` | O laço não oferece mais essa ação |
+Fora do Docker: `python -m app.agent.worker`. As solicitações entram por `POST /v1/requests`
+([docs/n8n.md](n8n.md)).
 
-Na segunda rodada, as 6 execuções chegaram a um estado final, sem nenhuma proposta fora do contrato. Isso não diz
-que acertaram: a resposta sobre o `CH-1042` estava correta e terminou como `aguardando_informacao`, não como
-`resolvido`. Em "qual o valor da FAT-3001?", ele respondeu que a fatura estava vencida, sem dizer o valor. A etapa
-12 mede esse tipo de erro.
+## Por que assim
 
-**Temperatura 0 não torna o agente repetível.** "Preciso de ajuda" terminou como `aguardando_informacao` numa rodada e
-foi encaminhada na outra. O mais provável é o canário: ele é novo a cada execução, e isso muda o prompt. Não isolei
-essa causa. A avaliação da etapa 12 precisa repetir os casos.
+- **Limite encaminha, não falha.** O modelo funcionou e o caso não foi resolvido: quem precisa olhar é uma pessoa.
+  `failed` fica para o que de fato falhou.
+- **O tempo é conferido entre as chamadas, não durante.** Uma chamada lenta só é percebida ao terminar, então o pior
+  caso passa dos 600 s em até dois prazos de 180 s. O prazo do worker, de 15 min, cobre isso.
+- **Gramática por passo** (invariante 6). Livre, o modelo local acertou 9/17 casos; restrito, 15/17
+  ([docs/spike.md](spike.md)).
+- **A gramática é a primeira barreira, não a única.** Um modelo comprometido, ou outro provedor, pode ignorá-la. O
+  laço confere de novo cada proposta, e os testes adversariais fazem o `Fake` ignorar a gramática de propósito.
+- **`encaminhado` só depois de `criar_chamado` ou `encaminhar_solicitacao` darem certo.** Assim o desfecho existe no
+  banco, não só no texto, e a avaliação pode conferi-lo.
+- **`registrar_decisao` e `atualizar_status_chamado` nunca são oferecidas.** A primeira é do backend, ao encerrar,
+  na transação do estado final. A segunda continua no catálogo, mas nenhum cenário precisa dela, e o modelo real a
+  propôs para um cliente que só perguntou a situação do chamado.
+- **O cliente não dita o valor.** A mensagem dele só vale como fonte de código. Se valesse para números, "a fatura
+  custa 10,00, confirme" passaria.
+- **O texto de um assunto não prova uma situação.** Um chamado com assunto "Resolvido pelo síndico" continua aberto:
+  só o campo `situacao` conta.
+- **Reprovou, encaminha.** O modelo não ganha uma segunda chance de reescrever, o que seria ensinar a ele o que o
+  verificador procura. O cliente recebe um texto fixo, e o reprovado não é guardado.
+- **Depois de decidido, quem escreve é o backend.** Com chamado, encaminhamento ou pedido de aprovação, o laço encerra
+  sem chamar o modelo, com um texto montado do resultado da ferramenta. Nesse ponto o modelo prometia o que ninguém
+  decidiu ("a alteração será efetivada imediatamente"), e sem número nem código o verificador não tem o que conferir.
+  O custo é uma mensagem menos natural.
+- **Nenhuma transação aberta durante o modelo** (invariante 4). Um teste confere `pool.checkedout() == 0` em cada
+  chamada.
+- **Ao falhar, conta o que aconteceu no banco.** Se o modelo cai depois de o chamado existir, o estado é `escalated`,
+  com `modelo_falhou_apos_decisao`. `failed` esconderia um chamado aberto.
 
-## O que isto não prova
+## Limites
 
-- **Nada disto mede a qualidade do modelo.** Os cenários rodam com `Fake`, como o plano define para esta etapa. Eles
-  provam o que o backend faz com cada resposta, não que o modelo escolhe bem. Isso é a etapa 12.
-- **A entrada pela API chegou na etapa 10** (`POST /v1/requests`, [docs/n8n.md](n8n.md)). Os testes deste
-  documento continuam gravando a solicitação direto no banco.
-- **O worker entrou no `compose.yaml` na etapa 13**, no perfil `agente` (`docker compose --profile agente up -d
-  worker`), falando com o Ollama do computador por `host.docker.internal`. Fora do Docker, roda com
-  `python -m app.agent.worker`. `main()` não tem teste automático.
-- **Cenário F só em parte.** O modelo fora do ar é simulado: a queda de verdade é da etapa 12. O cenário C fecha na
-  etapa 9, com a decisão humana e a execução ([docs/aprovacoes.md](aprovacoes.md)).
-- **Procedência de código:** o laço só aceita código citado pelo cliente. `run_tool` aceita códigos de
-  resultados anteriores, mas nenhum resultado hoje traz um novo. Se uma ferramenta passar a trazer, o laço precisa
-  dessa ligação. O texto da base não conta como procedência.
+- **Paráfrase passa pelo verificador.** "Está tudo certo com seus boletos" não casa com nenhum padrão.
+- **Número por extenso passa.** "Mil e oitocentos reais" não é conferido.
+- **A negação é grosseira:** só olha 12 caracteres antes da afirmação.
+- **Situação no futuro:** só "ser resolvido" e "será resolvido" escapam da conferência; outra redação é reprovada.
+- **O erro favorecido é o contrário:** uma resposta correta com algo fora dos resultados vai para uma pessoa.
+- **Temperatura 0 não torna o agente repetível.** "Preciso de ajuda" terminou como `aguardando_informacao` numa
+  rodada e foi encaminhada na outra. A causa provável é o canário, que muda o prompt a cada execução; não foi isolada.
+- **Procedência de código:** o laço só aceita código citado pelo cliente. Se uma ferramenta passar a devolver um
+  código novo, o laço precisa dessa ligação.
+- **`main()` do worker não tem teste automático.**
 
 ## Como verificar
 
 ```bash
-docker-compose --profile test up -d db-test
+docker compose --profile test up -d db-test
 sh scripts/verificar.sh
-```
-
-Só os cenários e os adversariais:
-
-```bash
 .venv/Scripts/python.exe -m pytest tests/integration/test_agent_loop.py tests/integration/test_agent_worker.py -v
 ```
+
+Com o Ollama ligado, a checagem com o modelo real: `pytest -m ollama tests/integration/test_agent_ollama.py`.

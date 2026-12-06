@@ -8,6 +8,14 @@ Plano completo: `docs/planejamento.md`. Comandos: `README.md`.
 - Não criar módulos nem dependências antes da etapa que os usa.
 - Nunca declarar teste aprovado sem executar. Nada de número inventado.
 
+## Documentação
+
+README e `docs/` dizem só o que o projeto resolve, o que faz, como usar, como foi feito e por que
+cada escolha, com os números medidos como evidência. Ficam de fora o processo (etapas, datas de
+sessão, quem pediu ou escreveu o quê, o que foi corrigido no caminho) e qualquer dado da máquina
+(hardware, memória, programas abertos). Cada doc segue: o que resolve, como funciona, como usar,
+por que assim, limites. Mudou o código, o doc muda junto.
+
 ## Invariantes
 
 1. O modelo só propõe. Quem autoriza é a política determinística, no backend.

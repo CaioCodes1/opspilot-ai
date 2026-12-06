@@ -80,6 +80,23 @@ sequenceDiagram
 The loop step by step is in [docs/agente.md](docs/agente.md), and the human decision in
 [docs/aprovacoes.md](docs/aprovacoes.md).
 
+## Why each choice
+
+| Choice | Why |
+|---|---|
+| Python 3.12 and FastAPI | Pydantic validates the API input and the model output with the same kind of contract, and OpenAPI becomes the demo interface |
+| PostgreSQL 18 with pgvector | Data, queue, audit and vectors in one database: effect and audit in the same transaction, and roles and triggers enforce what the application cannot do ([banco.md](docs/banco.md)) |
+| Queue in Postgres itself (`FOR UPDATE SKIP LOCKED`) | No Redis: the run is queued in the same transaction as the request, and two workers never take the same one |
+| Alembic with hand-written migrations | The `GRANT`s, the audit trigger and the settlement function are versioned with the schema |
+| Ollama with `qwen2.5:7b` | Local and free, no data leaves the computer, and it accepts a JSON Schema to constrain the output |
+| `bge-m3` on the CPU | Multilingual, and on the CPU it does not fight the chat model for the GPU: 0 reloads, against 9 in 5 cycles ([spike.md](docs/spike.md)) |
+| Output by JSON Schema, constrained at every step | 30/30 within the contract, against 27/30 with native `tools`; constraining took correct choices from 9/17 to 15/17 |
+| No LangChain or agent framework | The loop is under 400 lines, and every limit and every barrier stays visible and testable |
+| n8n | Intake and notifications outside the API, with a key that can only create and read requests; the flows are imported by CLI and tested end to end |
+| Streamlit | A Python dashboard that only talks to the API, in its own image so it does not weigh on the API's ([dashboard.md](docs/dashboard.md)) |
+| 15-minute JWT and Argon2id | The role is reread from the database on every request, so disabling someone takes effect at once ([autenticacao.md](docs/autenticacao.md)) |
+| Docker Compose with profiles | The stack comes up with one command; the test database, the worker and Mailpit only when asked for |
+
 ## What was measured
 
 All with the local model, on cases never used to tune the prompt. The bad numbers are there too, in
@@ -102,8 +119,8 @@ one by one in the report.
 ## Running it
 
 You need [Docker](https://docs.docker.com/get-docker/), [Ollama](https://ollama.com) and Python 3.12 (only
-for the demo script). The two models take 7.1 GB and the
-stack 3.5 GB. Close heavy programs before starting the model.
+for the demo script). The two models need 7.1 GB of memory and the
+stack 3.5 GB.
 
 **1. The models**, once (about 6 GB to download):
 

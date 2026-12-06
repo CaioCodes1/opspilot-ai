@@ -79,6 +79,23 @@ sequenceDiagram
 O laço passo a passo está em [docs/agente.md](docs/agente.md), e a decisão humana, em
 [docs/aprovacoes.md](docs/aprovacoes.md).
 
+## Por que cada escolha
+
+| Escolha | Por quê |
+|---|---|
+| Python 3.12 e FastAPI | O Pydantic valida a entrada da API e a saída do modelo com o mesmo tipo de contrato, e o OpenAPI vira a interface da demonstração |
+| PostgreSQL 18 com pgvector | Dados, fila, auditoria e vetores num banco só: efeito e auditoria na mesma transação, e papéis e gatilhos impõem o que a aplicação não pode fazer ([banco.md](docs/banco.md)) |
+| Fila no próprio Postgres (`FOR UPDATE SKIP LOCKED`) | Sem Redis: a execução entra na fila na mesma transação da solicitação, e dois workers nunca pegam a mesma |
+| Alembic com migrações escritas à mão | Os `GRANT`s, o gatilho da auditoria e a função da baixa ficam versionados junto com o esquema |
+| Ollama com `qwen2.5:7b` | Local e de graça, nenhum dado sai do computador, e aceita JSON Schema para restringir a saída |
+| `bge-m3` na CPU | Multilíngue, e na CPU não disputa a GPU com o modelo de chat: 0 recargas, contra 9 em 5 ciclos ([spike.md](docs/spike.md)) |
+| Saída por JSON Schema, restrita a cada passo | 30/30 dentro do contrato, contra 27/30 do `tools` nativo; restringir levou os acertos de 9/17 para 15/17 |
+| Sem LangChain nem framework de agente | O laço tem menos de 400 linhas, e cada limite e cada barreira ficam à vista e testáveis |
+| n8n | Entrada e avisos fora da API, com uma chave que só cria e lê solicitações; os fluxos são importados pela CLI e testados de ponta a ponta |
+| Streamlit | Painel em Python que só fala com a API, numa imagem própria para não pesar a da API ([dashboard.md](docs/dashboard.md)) |
+| JWT de 15 minutos e Argon2id | O papel é relido do banco a cada requisição, então desativar alguém vale na hora ([autenticacao.md](docs/autenticacao.md)) |
+| Docker Compose com perfis | A pilha sobe com um comando; o banco de testes, o worker e o Mailpit sobem só quando pedidos |
+
 ## O que foi medido
 
 Tudo com o modelo local, em casos que não foram usados para ajustar o prompt. Os números ruins estão
@@ -101,8 +118,7 @@ lidos um a um no relatório.
 ## Como executar
 
 Precisa de [Docker](https://docs.docker.com/get-docker/), [Ollama](https://ollama.com) e Python 3.12 (só
-para o roteiro da demonstração). Os dois modelos somam
-7,1 GB e a pilha, 3,5 GB. Feche programas pesados antes de ligar o modelo.
+para o roteiro da demonstração). Os dois modelos pedem 7,1 GB de memória e a pilha, 3,5 GB.
 
 **1. Os modelos**, uma vez só (cerca de 6 GB de download):
 
@@ -208,7 +224,7 @@ TEST_DATABASE_URL=postgresql+psycopg://opspilot:opspilot@127.0.0.1:5436/opspilot
 
 | Documento | Assunto |
 |---|---|
-| [planejamento.md](docs/planejamento.md) | O plano, as decisões e as 13 etapas |
+| [planejamento.md](docs/planejamento.md) | A arquitetura, os controles e as decisões |
 | [spike.md](docs/spike.md) | A medição do modelo local antes de escrever o agente |
 | [banco.md](docs/banco.md) | O esquema, os papéis e os dados fictícios |
 | [autenticacao.md](docs/autenticacao.md) | Login, papéis, chaves de serviço e auditoria |
